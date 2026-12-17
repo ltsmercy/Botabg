@@ -1,3 +1,6 @@
+## v1.4.4
+- Fix startup crash in /role localization references.
+
 # Changelog
 
 ## 1.4.3
