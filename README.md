@@ -208,3 +208,7 @@ Configura el servicio permanente del bot para ejecutar `npm start`. El comando `
 
 ### ABG 1.4.4
 Se corrigieron los códigos de idioma inglés de las localizaciones de comandos para que Discord.js pueda cargar `/nickname` y `/role`.
+
+
+## Centro de ayuda
+Usa `/help` para abrir el centro de ayuda interactivo. Puedes elegir una categoría desde el menú o ejecutar `/help categoria:<categoría>` para abrirla directamente. El panel obtiene los comandos desde el registro activo del bot e incluye navegación por botones.

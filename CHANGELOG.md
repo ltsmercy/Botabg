@@ -1,3 +1,6 @@
+## v1.4.5
+- Centro de ayuda `/help` interactivo con categorías, listado dinámico, paginación y botones funcionales.
+
 ## v1.4.4
 - Fix startup crash in /role localization references.
 

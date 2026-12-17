@@ -3,6 +3,7 @@ function registerInteractionHandler(client){client.on(Events.InteractionCreate,a
  if(i.isChatInputCommand()){const c=client.commands.get(i.commandName);if(c)await c.execute(i,client);return;}
  if(i.isStringSelectMenu()||i.isRoleSelectMenu()||i.isChannelSelectMenu()||i.isButton()||i.isModalSubmit()){
   const [ns,action,...rest]=i.customId.split(":");
+  if(ns==="help")return require("../modules/general/help").handleHelpComponent(i,client);
   if(ns==="embed"){if(i.isModalSubmit())return require("../modules/tools/embedBuilder").handleModal(i,action,rest[0]);return require("../modules/tools/embedBuilder").handleComponent(i,action,rest[0]);}
   if(ns==="suggest")return require("../modules/community/suggestions").handleComponent(i);
   if(ns==="giveaway"&&action==="join")return require("../modules/giveaways/engine").joinGiveaway(i,rest[0]);
