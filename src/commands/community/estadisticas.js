@@ -1,4 +1,4 @@
-const {SlashCommandBuilder,EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,ChannelType}=require("discord.js");
+const {SlashCommandBuilder,EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,ChannelType,MessageFlags}=require("discord.js");
 const Level=require("../../models/Level");
 const Wallet=require("../../models/Wallet");
 const fmt=n=>Number(n||0).toLocaleString("es-CL");
@@ -55,10 +55,10 @@ function payload(guild,d,tab){
  return {embeds:[embed],components:[row]};
 }
 module.exports={data:new SlashCommandBuilder().setName("estadisticas").setDescription("Muestra las estadísticas interactivas del servidor"),
- async execute(i){await i.deferReply({ephemeral:true});const d=await collect(i.guild);return i.editReply(payload(i.guild,d,"overview"));},
+ async execute(i){await i.deferReply({flags:MessageFlags.Ephemeral});const d=await collect(i.guild);return i.editReply(payload(i.guild,d,"overview"));},
  async handleComponent(i){
   const [,tab,guildId]=i.customId.split(":");
-  if(guildId!==i.guildId)return i.reply({content:"Este panel pertenece a otro servidor.",ephemeral:true});
+  if(guildId!==i.guildId)return i.reply({content:"Este panel pertenece a otro servidor.",flags:MessageFlags.Ephemeral});
   await i.deferUpdate();
   const d=await collect(i.guild);
   return i.editReply(payload(i.guild,d,tab==="refresh"?"overview":tab));

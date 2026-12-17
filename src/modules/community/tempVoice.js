@@ -1,4 +1,4 @@
-const {ChannelType,PermissionFlagsBits,EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,ModalBuilder,TextInputBuilder,TextInputStyle}=require("discord.js");
+const {ChannelType,PermissionFlagsBits,EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,ModalBuilder,TextInputBuilder,TextInputStyle,MessageFlags}=require("discord.js");
 const Config=require("../../models/TempVoiceConfig");
 const Temp=require("../../models/TempVoiceChannel");
 async function onVoiceStateUpdate(oldState,newState){
@@ -28,7 +28,7 @@ function registerTempVoice(client){client.on("voiceStateUpdate",(a,b)=>onVoiceSt
 async function controlPanel(i){
  const member=await i.guild.members.fetch(i.user.id);
  const room=await Temp.findOne({guildId:i.guild.id,ownerId:i.user.id,channelId:member.voice?.channelId});
- if(!room)return i.reply({content:"Debes estar dentro de tu propio canal temporal para controlarlo.",ephemeral:true});
+ if(!room)return i.reply({content:"Debes estar dentro de tu propio canal temporal para controlarlo.",flags:MessageFlags.Ephemeral});
  const e=new EmbedBuilder().setColor(0x5865F2).setTitle("🎛️ Control de tu canal").setDescription("Administra tu sala temporal. Solo el propietario puede usar estos controles.");
  const row=new ActionRowBuilder().addComponents(
   new ButtonBuilder().setCustomId(`tempvoice:lock:${room.channelId}`).setLabel("Bloquear").setStyle(ButtonStyle.Secondary),
@@ -37,23 +37,23 @@ async function controlPanel(i){
   new ButtonBuilder().setCustomId(`tempvoice:rename:${room.channelId}`).setLabel("Renombrar").setStyle(ButtonStyle.Primary),
   new ButtonBuilder().setCustomId(`tempvoice:delete:${room.channelId}`).setLabel("Eliminar").setStyle(ButtonStyle.Danger)
  );
- return i.reply({embeds:[e],components:[row],ephemeral:true});
+ return i.reply({embeds:[e],components:[row],flags:MessageFlags.Ephemeral});
 }
 async function handleComponent(i,action,channelId){
  const room=await Temp.findOne({guildId:i.guild?.id,channelId});
- if(!room)return i.reply({content:"Este canal temporal ya no existe.",ephemeral:true});
- if(room.ownerId!==i.user.id)return i.reply({content:"Solo el propietario del canal puede usar estos controles.",ephemeral:true});
+ if(!room)return i.reply({content:"Este canal temporal ya no existe.",flags:MessageFlags.Ephemeral});
+ if(room.ownerId!==i.user.id)return i.reply({content:"Solo el propietario del canal puede usar estos controles.",flags:MessageFlags.Ephemeral});
  const channel=await i.guild.channels.fetch(channelId).catch(()=>null);
- if(!channel)return i.reply({content:"No se encontró el canal.",ephemeral:true});
+ if(!channel)return i.reply({content:"No se encontró el canal.",flags:MessageFlags.Ephemeral});
  if(action==="lock"||action==="unlock"){
   const locked=action==="lock";
   await channel.permissionOverwrites.edit(i.guild.roles.everyone,{Connect:!locked});
   room.locked=locked;await room.save();
-  return i.reply({content:locked?"🔒 Canal bloqueado.":"🔓 Canal desbloqueado.",ephemeral:true});
+  return i.reply({content:locked?"🔒 Canal bloqueado.":"🔓 Canal desbloqueado.",flags:MessageFlags.Ephemeral});
  }
  if(action==="delete"){
   await channel.delete().catch(()=>null);await Temp.deleteOne({channelId});
-  return i.reply({content:"🗑️ Canal eliminado.",ephemeral:true});
+  return i.reply({content:"🗑️ Canal eliminado.",flags:MessageFlags.Ephemeral});
  }
  if(action==="limit"||action==="rename"){
   const modal=new ModalBuilder().setCustomId(`tempvoice:save:${action}:${channelId}`).setTitle(action==="limit"?"Cambiar límite":"Renombrar canal");
@@ -63,11 +63,11 @@ async function handleComponent(i,action,channelId){
 }
 async function handleModal(i,action,channelId){
  const room=await Temp.findOne({guildId:i.guild?.id,channelId});
- if(!room||room.ownerId!==i.user.id)return i.reply({content:"No tienes control sobre este canal.",ephemeral:true});
- const channel=await i.guild.channels.fetch(channelId).catch(()=>null);if(!channel)return i.reply({content:"Canal no encontrado.",ephemeral:true});
+ if(!room||room.ownerId!==i.user.id)return i.reply({content:"No tienes control sobre este canal.",flags:MessageFlags.Ephemeral});
+ const channel=await i.guild.channels.fetch(channelId).catch(()=>null);if(!channel)return i.reply({content:"Canal no encontrado.",flags:MessageFlags.Ephemeral});
  const value=i.fields.getTextInputValue("value").trim();
- if(action==="limit"){const n=Number(value);if(!Number.isInteger(n)||n<0||n>99)return i.reply({content:"El límite debe ser un número entre 0 y 99.",ephemeral:true});await channel.setUserLimit(n);return i.reply({content:`👥 Límite actualizado: ${n===0?"sin límite":n}.`,ephemeral:true});}
- if(!value)return i.reply({content:"El nombre no puede estar vacío.",ephemeral:true});
- await channel.setName(value.slice(0,100));return i.reply({content:"✏️ Nombre actualizado.",ephemeral:true});
+ if(action==="limit"){const n=Number(value);if(!Number.isInteger(n)||n<0||n>99)return i.reply({content:"El límite debe ser un número entre 0 y 99.",flags:MessageFlags.Ephemeral});await channel.setUserLimit(n);return i.reply({content:`👥 Límite actualizado: ${n===0?"sin límite":n}.`,flags:MessageFlags.Ephemeral});}
+ if(!value)return i.reply({content:"El nombre no puede estar vacío.",flags:MessageFlags.Ephemeral});
+ await channel.setName(value.slice(0,100));return i.reply({content:"✏️ Nombre actualizado.",flags:MessageFlags.Ephemeral});
 }
 module.exports={registerTempVoice,controlPanel,handleComponent,handleModal};

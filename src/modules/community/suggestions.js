@@ -1,4 +1,4 @@
-const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require("discord.js");
+const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,MessageFlags}=require("discord.js");
 const Suggestion=require("../../models/Suggestion");
 const GuildConfig=require("../../models/GuildConfig");
 const COLORS={pending:0xF1C40F,approved:0x2ECC71,rejected:0xE74C3C,implemented:0x3498DB};
@@ -30,10 +30,10 @@ async function refreshMessage(doc,client){
 }
 async function submitSuggestion(i,content){
  const cfg=await GuildConfig.findOne({guildId:i.guildId}).lean();
- if(!cfg?.suggestions?.enabled||!cfg.suggestions.channelId)return i.reply({content:"El sistema de sugerencias aún no está configurado. Pide a un administrador que use `/sugerencias configurar`.",ephemeral:true});
+ if(!cfg?.suggestions?.enabled||!cfg.suggestions.channelId)return i.reply({content:"El sistema de sugerencias aún no está configurado. Pide a un administrador que use `/sugerencias configurar`.",flags:MessageFlags.Ephemeral});
  const channel=await i.guild.channels.fetch(cfg.suggestions.channelId).catch(()=>null);
- if(!channel?.isTextBased())return i.reply({content:"El canal de sugerencias configurado ya no está disponible. Avísale a un administrador.",ephemeral:true});
- await i.deferReply({ephemeral:true});
+ if(!channel?.isTextBased())return i.reply({content:"El canal de sugerencias configurado ya no está disponible. Avísale a un administrador.",flags:MessageFlags.Ephemeral});
+ await i.deferReply({flags:MessageFlags.Ephemeral});
  const doc=await Suggestion.create({guildId:i.guildId,channelId:channel.id,messageId:`pending-${i.id}`,authorId:i.user.id,content:content.trim()});
  const msg=await channel.send({embeds:[makeEmbed(doc)],components:makeRows(doc),allowedMentions:{parse:[]}});
  doc.messageId=msg.id;await doc.save();
@@ -41,8 +41,8 @@ async function submitSuggestion(i,content){
 }
 async function handleVote(i,direction,id){
  const doc=await Suggestion.findOne({_id:id,guildId:i.guildId});
- if(!doc)return i.reply({content:"No encontré esa sugerencia.",ephemeral:true});
- if(doc.status!=="pending")return i.reply({content:"Esta sugerencia ya fue revisada y no admite más votos.",ephemeral:true});
+ if(!doc)return i.reply({content:"No encontré esa sugerencia.",flags:MessageFlags.Ephemeral});
+ if(doc.status!=="pending")return i.reply({content:"Esta sugerencia ya fue revisada y no admite más votos.",flags:MessageFlags.Ephemeral});
  const uid=i.user.id;
  doc.upvotes=doc.upvotes.filter(x=>x!==uid);doc.downvotes=doc.downvotes.filter(x=>x!==uid);
  if(direction==="up")doc.upvotes.push(uid);else doc.downvotes.push(uid);

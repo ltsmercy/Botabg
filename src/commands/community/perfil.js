@@ -1,4 +1,4 @@
-const {SlashCommandBuilder,EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require("discord.js");
+const {SlashCommandBuilder,EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,MessageFlags}=require("discord.js");
 const Level=require("../../models/Level");
 const Wallet=require("../../models/Wallet");
 const Achievement=require("../../models/Achievement");
@@ -57,14 +57,14 @@ function makePayload(user,data,tab){
 module.exports={
  data:new SlashCommandBuilder().setName("perfil").setDescription("Muestra tu perfil de ABG").addUserOption(o=>o.setName("usuario").setDescription("Perfil que quieres consultar")),
  async execute(i){
-  await i.deferReply({ephemeral:true});
+  await i.deferReply({flags:MessageFlags.Ephemeral});
   const user=i.options.getUser("usuario")||i.user;
   const data=await getData(i.guildId,user.id);
   return i.editReply(makePayload(user,data,"overview"));
  },
  async handleComponent(i){
   const [,tab,userId]=i.customId.split(":");
-  if(userId!==i.user.id&&!i.memberPermissions?.has("ManageGuild"))return i.reply({content:"Solo puedes consultar tu propio perfil.",ephemeral:true});
+  if(userId!==i.user.id&&!i.memberPermissions?.has("ManageGuild"))return i.reply({content:"Solo puedes consultar tu propio perfil.",flags:MessageFlags.Ephemeral});
   const user=await i.client.users.fetch(userId).catch(()=>i.user);
   const data=await getData(i.guildId,userId);
   return i.update(makePayload(user,data,tab));

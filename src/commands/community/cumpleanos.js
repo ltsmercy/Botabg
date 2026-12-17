@@ -1,4 +1,4 @@
-const {SlashCommandBuilder,PermissionFlagsBits,ChannelType,EmbedBuilder}=require("discord.js");
+const {SlashCommandBuilder,PermissionFlagsBits,ChannelType,EmbedBuilder,MessageFlags}=require("discord.js");
 const Birthday=require("../../models/Birthday");
 const GuildConfig=require("../../models/GuildConfig");
 
@@ -20,25 +20,25 @@ const data=new SlashCommandBuilder().setName("cumpleanos").setDescription("Regis
 module.exports={data,async execute(i){
  const sub=i.options.getSubcommand();
  if((sub==="configurar"||sub==="panel")&&!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)){
-  return i.reply({content:"❌ Necesitas el permiso Administrar servidor para gestionar la configuración de cumpleaños.",ephemeral:true});
+  return i.reply({content:"❌ Necesitas el permiso Administrar servidor para gestionar la configuración de cumpleaños.",flags:MessageFlags.Ephemeral});
  }
  if(sub==="registrar"){
   const day=i.options.getInteger("dia"),month=i.options.getInteger("mes");
   const valid=new Date(Date.UTC(2000,month-1,day));
-  if(valid.getUTCMonth()!==month-1||valid.getUTCDate()!==day)return i.reply({content:"❌ Esa fecha no existe.",ephemeral:true});
+  if(valid.getUTCMonth()!==month-1||valid.getUTCDate()!==day)return i.reply({content:"❌ Esa fecha no existe.",flags:MessageFlags.Ephemeral});
   const publicAnnouncement=i.options.getBoolean("anuncio_publico")??false;
   await Birthday.findOneAndUpdate({guildId:i.guildId,userId:i.user.id},{$set:{month,day,publicAnnouncement},$setOnInsert:{guildId:i.guildId,userId:i.user.id,lastAnnouncedYear:null,lastRewardYear:null}},{upsert:true,new:true});
-  return i.reply({content:`✅ Cumpleaños registrado: **${String(day).padStart(2,"0")}/${String(month).padStart(2,"0")}**. Año de nacimiento no solicitado. Anuncio público: **${publicAnnouncement?"sí":"no"}**.`,ephemeral:true});
+  return i.reply({content:`✅ Cumpleaños registrado: **${String(day).padStart(2,"0")}/${String(month).padStart(2,"0")}**. Año de nacimiento no solicitado. Anuncio público: **${publicAnnouncement?"sí":"no"}**.`,flags:MessageFlags.Ephemeral});
  }
  if(sub==="consultar"){
   const user=i.options.getUser("usuario")||i.user;
   const b=await Birthday.findOne({guildId:i.guildId,userId:user.id});
-  if(!b)return i.reply({content:"No hay un cumpleaños registrado para ese miembro.",ephemeral:true});
-  return i.reply({content:`🎂 Cumpleaños de ${user}: **${String(b.day).padStart(2,"0")}/${String(b.month).padStart(2,"0")}**.`,ephemeral:true});
+  if(!b)return i.reply({content:"No hay un cumpleaños registrado para ese miembro.",flags:MessageFlags.Ephemeral});
+  return i.reply({content:`🎂 Cumpleaños de ${user}: **${String(b.day).padStart(2,"0")}/${String(b.month).padStart(2,"0")}**.`,flags:MessageFlags.Ephemeral});
  }
  if(sub==="eliminar"){
   const r=await Birthday.deleteOne({guildId:i.guildId,userId:i.user.id});
-  return i.reply({content:r.deletedCount?"🗑️ Tu cumpleaños fue eliminado.":"No tenías un cumpleaños registrado.",ephemeral:true});
+  return i.reply({content:r.deletedCount?"🗑️ Tu cumpleaños fue eliminado.":"No tenías un cumpleaños registrado.",flags:MessageFlags.Ephemeral});
  }
  let cfg=await GuildConfig.findOne({guildId:i.guildId});
  if(!cfg)cfg=await GuildConfig.create({guildId:i.guildId});
@@ -49,11 +49,11 @@ module.exports={data,async execute(i){
   if(reward!==null)cfg.birthdays.rewardCoins=reward;
   if(tz){
    try{new Intl.DateTimeFormat("en-US",{timeZone:tz});cfg.birthdays.timeZone=tz;}
-   catch{return i.reply({content:"❌ Zona horaria IANA no válida.",ephemeral:true});}
+   catch{return i.reply({content:"❌ Zona horaria IANA no válida.",flags:MessageFlags.Ephemeral});}
   }
   await cfg.save();
  }
  const e=new EmbedBuilder().setColor(0xF1C40F).setTitle("🎂 Sistema de cumpleaños")
   .setDescription(`**Estado:** ${cfg.birthdays.enabled?"Activado":"Desactivado"}\n**Canal:** ${cfg.birthdays.channelId?`<#${cfg.birthdays.channelId}>`:"No configurado"}\n**Recompensa:** ${cfg.birthdays.rewardCoins} monedas\n**Zona horaria:** ${cfg.birthdays.timeZone}\n\nLos miembros registran su fecha con \`/cumpleanos registrar\`. El anuncio público es opcional y está desactivado por defecto.`);
- return i.reply({embeds:[e],ephemeral:true});
+ return i.reply({embeds:[e],flags:MessageFlags.Ephemeral});
 }};

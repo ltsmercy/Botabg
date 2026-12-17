@@ -1,4 +1,4 @@
-const {SlashCommandBuilder,EmbedBuilder,PermissionFlagsBits,ChannelType,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require("discord.js");
+const {SlashCommandBuilder,EmbedBuilder,PermissionFlagsBits,ChannelType,ActionRowBuilder,ButtonBuilder,ButtonStyle,MessageFlags}=require("discord.js");
 const GuildConfig=require("../../models/GuildConfig");
 const {Referral,Invite}=require("../../models/InviteTracking");
 const {fetchSnapshot}=require("../../modules/community/invitesEngine");
@@ -23,14 +23,14 @@ async function panel(i,update=false){
   .setDescription(`**Estado:** ${cfg?.invites?.enabled?"🟢 Activado":"🔴 Desactivado"}\n**Canal:** ${cfg?.invites?.channelId?`<#${cfg.invites.channelId}>`:"No configurado"}\n**Recompensa:** ${fmt(cfg?.invites?.rewardCoins)} monedas\n\n**Referidos registrados:** ${fmt(total)}\n**Invitadores:** ${fmt(inviters.length)}\n**Códigos detectados:** ${fmt(tracked)}`)
   .setFooter({text:"La atribución comienza después de que ABG obtiene una línea base de invitaciones."});
  const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("invite:refresh").setLabel("Actualizar panel").setEmoji("🔄").setStyle(ButtonStyle.Primary),new ButtonBuilder().setCustomId("invite:ranking").setLabel("Ver ranking").setEmoji("🏆").setStyle(ButtonStyle.Secondary));
- return update?i.update({embeds:[embed],components:[row]}):i.reply({embeds:[embed],components:[row],ephemeral:true});
+ return update?i.update({embeds:[embed],components:[row]}):i.reply({embeds:[embed],components:[row],flags:MessageFlags.Ephemeral});
 }
 async function ranking(i,update=false){
  const rows=await Referral.aggregate([{$match:{guildId:i.guildId}},{$group:{_id:"$inviterId",total:{$sum:1}}},{$sort:{total:-1}},{$limit:10}]);
  const desc=rows.length?rows.map((x,n)=>`**${n+1}.** <@${x._id}> · **${fmt(x.total)}** invitaciones`).join("\n"):"Todavía no hay invitaciones registradas.";
  const embed=new EmbedBuilder().setColor(0x5865F2).setTitle("🏆 Ranking de invitaciones").setDescription(desc).setFooter({text:"Referidos registrados por ABG"});
  const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("invite:panel").setLabel("Volver al panel").setEmoji("↩️").setStyle(ButtonStyle.Secondary),new ButtonBuilder().setCustomId("invite:ranking").setLabel("Actualizar").setEmoji("🔄").setStyle(ButtonStyle.Primary));
- return update?i.update({embeds:[embed],components:[row]}):i.reply({embeds:[embed],components:[row],ephemeral:true});
+ return update?i.update({embeds:[embed],components:[row]}):i.reply({embeds:[embed],components:[row],flags:MessageFlags.Ephemeral});
 }
 async function executeComponent(i,view){if(view==="panel")return panel(i,true);if(view==="ranking")return ranking(i,true);}
 module.exports={data,executeComponent,async execute(i){
@@ -43,10 +43,10 @@ module.exports={data,executeComponent,async execute(i){
   if(channel)cfg.invites.channelId=channel.id;
   if(reward!==null)cfg.invites.rewardCoins=reward;
   await cfg.save();
-  return i.reply({content:"✅ Configuración guardada. ABG necesita **Gestionar servidor** para consultar los usos de invitaciones.",ephemeral:true});
+  return i.reply({content:"✅ Configuración guardada. ABG necesita **Gestionar servidor** para consultar los usos de invitaciones.",flags:MessageFlags.Ephemeral});
  }
  if(sub==="sincronizar"){
-  await i.deferReply({ephemeral:true});
+  await i.deferReply({flags:MessageFlags.Ephemeral});
   const snapshot=await fetchSnapshot(i.guild);
   return i.editReply(snapshot?`✅ Línea base actualizada: **${snapshot.size}** invitaciones detectadas. Los próximos ingresos podrán atribuirse si se detecta un único código incrementado.`:"❌ No pude leer las invitaciones. Comprueba que ABG tenga el permiso **Gestionar servidor**.");
  }
@@ -58,6 +58,6 @@ module.exports={data,executeComponent,async execute(i){
   const recent=await Referral.find({guildId:i.guildId,inviterId:user.id}).sort({joinedAt:-1}).limit(5).lean();
   const embed=new EmbedBuilder().setColor(0x57F287).setTitle(`🔗 Invitaciones de ${user.username}`)
    .setDescription(`**Referidos registrados:** ${fmt(total)}\n\n**Últimos miembros:**\n${recent.length?recent.map(x=>`• <@${x.inviteeId}> · <t:${Math.floor(new Date(x.joinedAt).getTime()/1000)}:R>`).join("\n"):"Sin referidos todavía."}`);
-  return i.reply({embeds:[embed],ephemeral:true});
+  return i.reply({embeds:[embed],flags:MessageFlags.Ephemeral});
  }
 }}

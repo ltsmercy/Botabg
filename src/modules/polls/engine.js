@@ -1,4 +1,4 @@
-const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require("discord.js");
+const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,MessageFlags}=require("discord.js");
 const Poll=require("../../models/Poll");
 function tally(p){const counts=p.options.map((_,idx)=>[...p.votes.values()].filter(v=>v===String(idx)).length);return counts;}
 function makeEmbed(p){
@@ -19,17 +19,17 @@ async function refresh(client,p){
 }
 async function vote(i,messageId,index){
  const p=await Poll.findOne({messageId});
- if(!p||p.status!=="active"||(p.endsAt&&p.endsAt<=new Date()))return i.reply({content:"Esta encuesta está cerrada o no existe.",ephemeral:true});
- if(!Number.isInteger(index)||index<0||index>=p.options.length)return i.reply({content:"Opción no válida.",ephemeral:true});
+ if(!p||p.status!=="active"||(p.endsAt&&p.endsAt<=new Date()))return i.reply({content:"Esta encuesta está cerrada o no existe.",flags:MessageFlags.Ephemeral});
+ if(!Number.isInteger(index)||index<0||index>=p.options.length)return i.reply({content:"Opción no válida.",flags:MessageFlags.Ephemeral});
  const previous=p.votes.get(i.user.id);
- if(previous!==undefined&&!p.allowChange)return i.reply({content:"Tu voto ya está registrado y esta encuesta no permite cambiarlo.",ephemeral:true});
+ if(previous!==undefined&&!p.allowChange)return i.reply({content:"Tu voto ya está registrado y esta encuesta no permite cambiarlo.",flags:MessageFlags.Ephemeral});
  p.votes.set(i.user.id,String(index));await p.save();
- await i.reply({content:`Voto registrado: **${p.options[index]}**.${p.allowChange?" Puedes cambiar tu elección mientras siga abierta.":" Tu voto quedó bloqueado."}`,ephemeral:true});
+ await i.reply({content:`Voto registrado: **${p.options[index]}**.${p.allowChange?" Puedes cambiar tu elección mientras siga abierta.":" Tu voto quedó bloqueado."}`,flags:MessageFlags.Ephemeral});
  await refresh(i.client,p);
 }
 async function showResults(i,messageId){
  const p=await Poll.findOne({messageId,guildId:i.guildId});
- if(!p)return i.reply({content:"No encontré esa encuesta.",ephemeral:true});
+ if(!p)return i.reply({content:"No encontré esa encuesta.",flags:MessageFlags.Ephemeral});
  const counts=tally(p);
  let content=p.options.map((o,n)=>`${n+1}. **${o}:** ${counts[n]} voto(s)`).join("\n")+`\nTotal: **${counts.reduce((a,b)=>a+b,0)}**`;
  if(!p.anonymous){
@@ -41,7 +41,7 @@ async function showResults(i,messageId){
   const valid=names.filter(Boolean);
   if(valid.length)content+=`\n\n**Votos identificados (máx. 20):**\n${valid.join("\n")}`;
  }
- return i.reply({content,ephemeral:true});
+ return i.reply({content,flags:MessageFlags.Ephemeral});
 }
 async function close(client,p){
  const updated=await Poll.findOneAndUpdate({_id:p._id,status:"active"},{$set:{status:"closed",closedAt:new Date()}},{new:true});

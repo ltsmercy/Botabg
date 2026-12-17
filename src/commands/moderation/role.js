@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder,MessageFlags} = require("discord.js");
 
 const descriptions = {
   es: { command: "Añade o retira un rol a un miembro", add: "Añade un rol al miembro", remove: "Retira un rol del miembro", user: "Miembro objetivo", role: "Rol que se administrará", reason: "Motivo de la modificación" },
@@ -21,26 +21,26 @@ const data = new SlashCommandBuilder()
     .addStringOption(o=>o.setName("motivo").setDescription(d.reason).setDescriptionLocalizations({"en-US":descriptions["en-US"].reason,it:descriptions.it.reason})));
 
 module.exports = { data, async execute(i) {
-  if (!i.inGuild()) return i.reply({content:"Este comando solo se puede usar en un servidor.",ephemeral:true});
-  if (!i.memberPermissions?.has(PermissionFlagsBits.ManageRoles)) return i.reply({content:"No tienes permiso para administrar roles.",ephemeral:true});
+  if (!i.inGuild()) return i.reply({content:"Este comando solo se puede usar en un servidor.",flags:MessageFlags.Ephemeral});
+  if (!i.memberPermissions?.has(PermissionFlagsBits.ManageRoles)) return i.reply({content:"No tienes permiso para administrar roles.",flags:MessageFlags.Ephemeral});
   const sub=i.options.getSubcommand(), targetUser=i.options.getUser("usuario"), role=i.options.getRole("rol");
   const target=await i.guild.members.fetch(targetUser.id).catch(()=>null);
-  if(!target) return i.reply({content:"No encontré al miembro en este servidor.",ephemeral:true});
+  if(!target) return i.reply({content:"No encontré al miembro en este servidor.",flags:MessageFlags.Ephemeral});
   const bot=await i.guild.members.fetchMe();
-  if(role.id===i.guild.id || role.managed) return i.reply({content:"No puedes administrar @everyone ni roles administrados por integraciones.",ephemeral:true});
-  if(role.position>=bot.roles.highest.position) return i.reply({content:"Mi rol más alto debe estar por encima del rol seleccionado.",ephemeral:true});
+  if(role.id===i.guild.id || role.managed) return i.reply({content:"No puedes administrar @everyone ni roles administrados por integraciones.",flags:MessageFlags.Ephemeral});
+  if(role.position>=bot.roles.highest.position) return i.reply({content:"Mi rol más alto debe estar por encima del rol seleccionado.",flags:MessageFlags.Ephemeral});
   const actor=await i.guild.members.fetch(i.user.id).catch(()=>null);
-  if(i.guild.ownerId!==i.user.id && actor && role.position>=actor.roles.highest.position) return i.reply({content:"No puedes administrar un rol igual o superior a tu rol más alto.",ephemeral:true});
-  if(i.guild.ownerId!==i.user.id && target.id!==i.user.id && actor && target.roles.highest.position>=actor.roles.highest.position) return i.reply({content:"No puedes modificar a un miembro con un rol igual o superior al tuyo.",ephemeral:true});
+  if(i.guild.ownerId!==i.user.id && actor && role.position>=actor.roles.highest.position) return i.reply({content:"No puedes administrar un rol igual o superior a tu rol más alto.",flags:MessageFlags.Ephemeral});
+  if(i.guild.ownerId!==i.user.id && target.id!==i.user.id && actor && target.roles.highest.position>=actor.roles.highest.position) return i.reply({content:"No puedes modificar a un miembro con un rol igual o superior al tuyo.",flags:MessageFlags.Ephemeral});
   const reason=(i.options.getString("motivo")||`Acción ejecutada por ${i.user.tag}`).slice(0,480);
   const has=target.roles.cache.has(role.id);
-  if(sub==="add" && has) return i.reply({content:`${target.user.tag} ya tiene el rol ${role.name}.`,ephemeral:true});
-  if(sub==="remove" && !has) return i.reply({content:`${target.user.tag} no tiene el rol ${role.name}.`,ephemeral:true});
+  if(sub==="add" && has) return i.reply({content:`${target.user.tag} ya tiene el rol ${role.name}.`,flags:MessageFlags.Ephemeral});
+  if(sub==="remove" && !has) return i.reply({content:`${target.user.tag} no tiene el rol ${role.name}.`,flags:MessageFlags.Ephemeral});
   try {
     if(sub==="add") await target.roles.add(role,reason); else await target.roles.remove(role,reason);
     const embed=new EmbedBuilder().setColor(sub==="add"?0x2ecc71:0xe67e22).setTitle(sub==="add"?"Rol añadido":"Rol retirado")
       .setDescription(`**Miembro:** ${target}\n**Rol:** ${role}\n**Responsable:** ${i.user}\n**Motivo:** ${reason}`)
       .setTimestamp();
     return i.reply({embeds:[embed]});
-  } catch(error) { console.error("[role]",error); return i.reply({content:"No pude modificar el rol. Revisa mis permisos y la jerarquía de roles.",ephemeral:true}); }
+  } catch(error) { console.error("[role]",error); return i.reply({content:"No pude modificar el rol. Revisa mis permisos y la jerarquía de roles.",flags:MessageFlags.Ephemeral}); }
 }};

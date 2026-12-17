@@ -1,8 +1,9 @@
-const {Events}=require("discord.js");
+const {Events,MessageFlags}=require("discord.js");
 function registerInteractionHandler(client){client.on(Events.InteractionCreate,async i=>{try{
  if(i.isChatInputCommand()){const c=client.commands.get(i.commandName);if(c)await c.execute(i,client);return;}
  if(i.isStringSelectMenu()||i.isRoleSelectMenu()||i.isChannelSelectMenu()||i.isButton()||i.isModalSubmit()){
   const [ns,action,...rest]=i.customId.split(":");
+  if(ns==="verify"&&action==="claim")return require("../modules/community/verification").handleComponent(i);
   if(ns==="help")return require("../modules/general/help").handleHelpComponent(i,client);
   if(ns==="embed"){if(i.isModalSubmit())return require("../modules/tools/embedBuilder").handleModal(i,action,rest[0]);return require("../modules/tools/embedBuilder").handleComponent(i,action,rest[0]);}
   if(ns==="suggest")return require("../modules/community/suggestions").handleComponent(i);
@@ -24,5 +25,5 @@ function registerInteractionHandler(client){client.on(Events.InteractionCreate,a
   if(ns==="tempvoice"&&action!=="save")return require("../modules/community/tempVoice").handleComponent(i,action,rest[0]);
   if(ns==="tempvoice"&&action==="save")return require("../modules/community/tempVoice").handleModal(i,rest[0],rest[1]);
  }
- }catch(e){console.error(e);const p={content:"Ocurrió un error al ejecutar esta acción.",ephemeral:true};if(i.deferred||i.replied)await i.followUp(p).catch(()=>{});else await i.reply(p).catch(()=>{});}});}
+ }catch(e){console.error(e);const p={content:"Ocurrió un error al ejecutar esta acción.",flags:MessageFlags.Ephemeral};if(i.deferred||i.replied)await i.followUp(p).catch(()=>{});else await i.reply(p).catch(()=>{});}});}
 module.exports={registerInteractionHandler};

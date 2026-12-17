@@ -212,3 +212,12 @@ Se corrigieron los códigos de idioma inglés de las localizaciones de comandos 
 
 ## Centro de ayuda
 Usa `/help` para abrir el centro de ayuda interactivo. Puedes elegir una categoría desde el menú o ejecutar `/help categoria:<categoría>` para abrirla directamente. El panel obtiene los comandos desde el registro activo del bot e incluye navegación por botones.
+
+## Anti-Raid (v1.4.6)
+Usa `/antiraid estado` para revisar la protección, `/antiraid activar` para definir umbral, ventana y acción, `/antiraid confiar` para excluir usuarios de confianza y `/antiraid desactivar` para apagarla. La acción recomendada y predeterminada es solo alertar.
+
+## Anti-Nuke (v1.4.7)
+Configura `/antinuke activar` para recibir alertas ante acciones administrativas destructivas repetidas. El bot necesita el permiso **View Audit Log** y permiso para enviar mensajes en el canal configurado. Añade administradores de confianza con `/antinuke confiar`. Este módulo funciona en modo alerta y no sanciona automáticamente.
+
+### Verificación por botón (v1.4.8)
+Usa `/verificacion publicar` en el canal deseado y selecciona el rol que recibirán los miembros. También están disponibles `/verificacion estado` y `/verificacion desactivar`. El bot necesita `Gestionar roles` y su rol debe estar por encima del rol de verificación.

@@ -1,4 +1,4 @@
-const {SlashCommandBuilder,PermissionFlagsBits,EmbedBuilder}=require("discord.js");
+const {SlashCommandBuilder,PermissionFlagsBits,EmbedBuilder,MessageFlags}=require("discord.js");
 const CustomCommand=require("../../models/CustomCommand");
 const NAME=/^[a-z0-9_-]{2,32}$/;
 const RESERVED=new Set(["ping","abg","help","comando-personalizado"]);
@@ -28,47 +28,47 @@ module.exports={
   const sub=i.options.getSubcommand(),name=(i.options.getString("nombre")||"").toLowerCase().trim();
   if(sub==="probar"){
    const item=await CustomCommand.findOne({guildId:i.guildId,name,enabled:true});
-   if(!item)return i.reply({content:"No existe ese comando o está desactivado.",ephemeral:true});
+   if(!item)return i.reply({content:"No existe ese comando o está desactivado.",flags:MessageFlags.Ephemeral});
    return send(i,item,true);
   }
-  if(!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild))return i.reply({content:"Necesitas el permiso Gestionar servidor.",ephemeral:true});
+  if(!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild))return i.reply({content:"Necesitas el permiso Gestionar servidor.",flags:MessageFlags.Ephemeral});
   if(sub==="crear"){
-   if(!validName(name))return i.reply({content:"Nombre inválido. Usa 2–32 caracteres: a-z, 0-9, guion o guion bajo. Ese nombre puede estar reservado.",ephemeral:true});
+   if(!validName(name))return i.reply({content:"Nombre inválido. Usa 2–32 caracteres: a-z, 0-9, guion o guion bajo. Ese nombre puede estar reservado.",flags:MessageFlags.Ephemeral});
    const response=i.options.getString("respuesta"),embed=i.options.getBoolean("embed")??false;
-   try{const item=await CustomCommand.create({guildId:i.guildId,name,response,embed,createdBy:i.user.id});return i.reply({content:`✅ Comando **${name}** creado.\nÚsalo con \`${i.client.prefix}${name}\` o pruébalo con \`/comando-personalizado probar\`.`,ephemeral:true});}
-   catch(e){if(e.code===11000)return i.reply({content:"Ya existe un comando con ese nombre.",ephemeral:true});throw e;}
+   try{const item=await CustomCommand.create({guildId:i.guildId,name,response,embed,createdBy:i.user.id});return i.reply({content:`✅ Comando **${name}** creado.\nÚsalo con \`${i.client.prefix}${name}\` o pruébalo con \`/comando-personalizado probar\`.`,flags:MessageFlags.Ephemeral});}
+   catch(e){if(e.code===11000)return i.reply({content:"Ya existe un comando con ese nombre.",flags:MessageFlags.Ephemeral});throw e;}
   }
   if(sub==="editar"){
    const item=await CustomCommand.findOne({guildId:i.guildId,name});
-   if(!item)return i.reply({content:"No encontré ese comando.",ephemeral:true});
+   if(!item)return i.reply({content:"No encontré ese comando.",flags:MessageFlags.Ephemeral});
    item.response=i.options.getString("respuesta");const embed=i.options.getBoolean("embed");if(embed!==null)item.embed=embed;item.updatedBy=i.user.id;await item.save();
-   return i.reply({content:`✏️ **${name}** actualizado correctamente.`,ephemeral:true});
+   return i.reply({content:`✏️ **${name}** actualizado correctamente.`,flags:MessageFlags.Ephemeral});
   }
   if(sub==="eliminar"){
    const result=await CustomCommand.deleteOne({guildId:i.guildId,name});
-   return i.reply({content:result.deletedCount?`🗑️ Comando **${name}** eliminado.`:"No encontré ese comando.",ephemeral:true});
+   return i.reply({content:result.deletedCount?`🗑️ Comando **${name}** eliminado.`:"No encontré ese comando.",flags:MessageFlags.Ephemeral});
   }
   if(sub==="configurar"||sub==="estado"){
    const item=await CustomCommand.findOne({guildId:i.guildId,name});
-   if(!item)return i.reply({content:"No encontré ese comando.",ephemeral:true});
-   if(sub==="estado"){item.enabled=i.options.getBoolean("activo");await item.save();return i.reply({content:`Comando **${name}** ${item.enabled?"activado":"desactivado"}.`,ephemeral:true});}
+   if(!item)return i.reply({content:"No encontré ese comando.",flags:MessageFlags.Ephemeral});
+   if(sub==="estado"){item.enabled=i.options.getBoolean("activo");await item.save();return i.reply({content:`Comando **${name}** ${item.enabled?"activado":"desactivado"}.`,flags:MessageFlags.Ephemeral});}
    const parseIds=(value)=>value===null?null:[...new Set(value.split(",").map(x=>x.trim()).filter(Boolean))];
    const allowed=parseIds(i.options.getString("roles-permitidos"));
    const denied=parseIds(i.options.getString("roles-bloqueados"));
    const channels=parseIds(i.options.getString("canales"));
    const cooldown=i.options.getInteger("cooldown");
    const valid=ids=>!ids||ids.every(id=>/^\\d{17,20}$/.test(id));
-   if(!valid(allowed)||!valid(denied)||!valid(channels))return i.reply({content:"Hay IDs inválidos. Copia los IDs de Discord (17 a 20 dígitos).",ephemeral:true});
+   if(!valid(allowed)||!valid(denied)||!valid(channels))return i.reply({content:"Hay IDs inválidos. Copia los IDs de Discord (17 a 20 dígitos).",flags:MessageFlags.Ephemeral});
    if(allowed!==null)item.allowedRoleIds=allowed;
    if(denied!==null)item.deniedRoleIds=denied;
    if(channels!==null)item.channelIds=channels;
    if(cooldown!==null)item.cooldownSeconds=cooldown;
    await item.save();
-   return i.reply({content:`⚙️ Configuración de **${name}** guardada.\\nRoles permitidos: ${item.allowedRoleIds.length||"Todos"}\\nRoles bloqueados: ${item.deniedRoleIds.length||"Ninguno"}\\nCanales: ${item.channelIds.length||"Todos"}\\nCooldown: ${item.cooldownSeconds}s`,ephemeral:true});
+   return i.reply({content:`⚙️ Configuración de **${name}** guardada.\\nRoles permitidos: ${item.allowedRoleIds.length||"Todos"}\\nRoles bloqueados: ${item.deniedRoleIds.length||"Ninguno"}\\nCanales: ${item.channelIds.length||"Todos"}\\nCooldown: ${item.cooldownSeconds}s`,flags:MessageFlags.Ephemeral});
   }
   const items=await CustomCommand.find({guildId:i.guildId}).sort({name:1}).limit(25).lean();
-  if(!items.length)return i.reply({content:"Todavía no hay comandos personalizados.",ephemeral:true});
+  if(!items.length)return i.reply({content:"Todavía no hay comandos personalizados.",flags:MessageFlags.Ephemeral});
   const embed=new EmbedBuilder().setColor(0x5865F2).setTitle("🧩 Comandos personalizados").setDescription(items.map(x=>`• \`${i.client.prefix}${x.name}\` ${x.embed?"· Embed":"· Texto"} ${x.enabled?"":"· Desactivado"}`).join("\n")).setFooter({text:"ABG • Máximo 25 mostrados"});
-  return i.reply({embeds:[embed],ephemeral:true});
+  return i.reply({embeds:[embed],flags:MessageFlags.Ephemeral});
  }
 };

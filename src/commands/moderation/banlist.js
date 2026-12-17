@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder,MessageFlags} = require('discord.js');
 const { canModerate } = require('../../modules/moderation/guards');
 
 module.exports = {
@@ -8,8 +8,8 @@ module.exports = {
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
   async execute(interaction) {
     const denied = await canModerate(interaction, null, 'ban');
-    if (denied) return interaction.reply({ content: denied, ephemeral: true });
-    await interaction.deferReply({ ephemeral: true });
+    if (denied) return interaction.reply({ content: denied, flags: MessageFlags.Ephemeral });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     try {
       const bans = await interaction.guild.bans.fetch();
       if (!bans.size) return interaction.editReply({ content: '🛡️ No hay usuarios baneados en este servidor.' });

@@ -1,4 +1,4 @@
-const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,ModalBuilder,TextInputBuilder,TextInputStyle,PermissionFlagsBits}=require("discord.js");
+const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,ModalBuilder,TextInputBuilder,TextInputStyle,PermissionFlagsBits,MessageFlags}=require("discord.js");
 const GuildConfig=require("../../models/GuildConfig");
 async function config(i){return await GuildConfig.findOne({guildId:i.guild.id})||await GuildConfig.create({guildId:i.guild.id});}
 function build(c){
@@ -22,11 +22,11 @@ function build(c){
  return {embeds:[e],components:rows};
 }
 async function show(i){
- if(!i.memberPermissions.has(PermissionFlagsBits.ManageGuild))return i.reply({content:"Necesitas **Administrar servidor**.",ephemeral:true});
- const c=await config(i);return i.reply({...build(c),ephemeral:true});
+ if(!i.memberPermissions.has(PermissionFlagsBits.ManageGuild))return i.reply({content:"Necesitas **Administrar servidor**.",flags:MessageFlags.Ephemeral});
+ const c=await config(i);return i.reply({...build(c),flags:MessageFlags.Ephemeral});
 }
 async function handleComponent(i,client,action){
- if(!i.memberPermissions.has(PermissionFlagsBits.ManageGuild))return i.reply({content:"Necesitas **Administrar servidor**.",ephemeral:true});
+ if(!i.memberPermissions.has(PermissionFlagsBits.ManageGuild))return i.reply({content:"Necesitas **Administrar servidor**.",flags:MessageFlags.Ephemeral});
  const c=await config(i),a=c.automod;
  const key={toggle:"enabled",spam:"antiSpam",links:"antiLinks",invites:"antiInvites",caps:"antiCaps"}[action];
  if(key){c.set(`automod.${key}`,!a[key]);await c.save();return i.update(build(c));}
@@ -50,10 +50,10 @@ async function handleComponent(i,client,action){
  }else if(action==="save"){
   const kind=i.customId.split(":")[2],value=i.fields.getTextInputValue("value");
   if(kind==="words")c.set("automod.badWords",value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,100));
-  if(kind==="mentions"){const n=Number(value);if(!Number.isInteger(n)||n<1||n>50)return i.reply({content:"Usa un número entre 1 y 50.",ephemeral:true});c.set("automod.maxMentions",n);}
+  if(kind==="mentions"){const n=Number(value);if(!Number.isInteger(n)||n<1||n>50)return i.reply({content:"Usa un número entre 1 y 50.",flags:MessageFlags.Ephemeral});c.set("automod.maxMentions",n);}
   if(kind==="thresholds"){
    const count=Number(i.fields.getTextInputValue("count")),window=Number(i.fields.getTextInputValue("window"));
-   if(!Number.isInteger(count)||count<2||count>20||!Number.isInteger(window)||window<2||window>60)return i.reply({content:"Valores inválidos. Mensajes: 2-20; ventana: 2-60 segundos.",ephemeral:true});
+   if(!Number.isInteger(count)||count<2||count>20||!Number.isInteger(window)||window<2||window>60)return i.reply({content:"Valores inválidos. Mensajes: 2-20; ventana: 2-60 segundos.",flags:MessageFlags.Ephemeral});
    c.set("automod.spamMessages",count);c.set("automod.spamWindowSeconds",window);
   }
   if(kind==="exemptions"){
@@ -61,7 +61,7 @@ async function handleComponent(i,client,action){
    c.set("automod.ignoredChannelIds",parse(i.fields.getTextInputValue("channels")));
    c.set("automod.ignoredRoleIds",parse(i.fields.getTextInputValue("roles")));
   }
-  await c.save();return i.reply({...build(c),ephemeral:true});
+  await c.save();return i.reply({...build(c),flags:MessageFlags.Ephemeral});
  }
  return i.showModal(modal);
 }

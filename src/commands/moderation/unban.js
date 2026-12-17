@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder,MessageFlags} = require('discord.js');
 const { canModerate } = require('../../modules/moderation/guards');
 const { createCase } = require('../../modules/moderation/actions');
 
@@ -11,16 +11,16 @@ module.exports = {
     .addStringOption(option => option.setName('motivo').setDescription('Motivo para retirar el veto')),
   async execute(interaction) {
     const denied = await canModerate(interaction, null, 'ban');
-    if (denied) return interaction.reply({ content: denied, ephemeral: true });
+    if (denied) return interaction.reply({ content: denied, flags: MessageFlags.Ephemeral });
 
     const userId = interaction.options.getString('usuario_id', true).trim();
     if (!/^\d{17,20}$/.test(userId)) {
-      return interaction.reply({ content: 'El ID no tiene un formato válido. Copia el ID numérico de Discord.', ephemeral: true });
+      return interaction.reply({ content: 'El ID no tiene un formato válido. Copia el ID numérico de Discord.', flags: MessageFlags.Ephemeral });
     }
     const reason = interaction.options.getString('motivo') || 'Sin motivo especificado';
     try {
       const ban = await interaction.guild.bans.fetch(userId).catch(() => null);
-      if (!ban) return interaction.reply({ content: 'Ese usuario no aparece en la lista de baneados de este servidor.', ephemeral: true });
+      if (!ban) return interaction.reply({ content: 'Ese usuario no aparece en la lista de baneados de este servidor.', flags: MessageFlags.Ephemeral });
       await interaction.guild.members.unban(userId, reason);
       const entry = await createCase(interaction, {
         targetId: userId,
@@ -38,7 +38,7 @@ module.exports = {
       return interaction.reply({ embeds: [embed] });
     } catch (error) {
       console.error('[ABG:unban]', error);
-      return interaction.reply({ content: 'No se pudo retirar el veto. Comprueba que el bot tenga Ban Members.', ephemeral: true });
+      return interaction.reply({ content: 'No se pudo retirar el veto. Comprueba que el bot tenga Ban Members.', flags: MessageFlags.Ephemeral });
     }
   }
 };

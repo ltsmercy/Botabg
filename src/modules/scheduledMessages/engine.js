@@ -1,4 +1,4 @@
-const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require("discord.js");
+const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,MessageFlags}=require("discord.js");
 const ScheduledMessage=require("../../models/ScheduledMessage");
 function nextOccurrence(date,recurrence){
  const next=new Date(date);
@@ -51,12 +51,12 @@ function registerScheduledMessages(client){
 }
 async function handleComponent(i,action,id){
  const m=await ScheduledMessage.findById(id);
- if(!m||m.creatorId!==i.user.id)return i.reply({content:"Este mensaje programado no existe o no te pertenece.",ephemeral:true});
- if(!["active","paused"].includes(m.status))return i.reply({content:"Este mensaje ya está finalizado.",ephemeral:true});
+ if(!m||m.creatorId!==i.user.id)return i.reply({content:"Este mensaje programado no existe o no te pertenece.",flags:MessageFlags.Ephemeral});
+ if(!["active","paused"].includes(m.status))return i.reply({content:"Este mensaje ya está finalizado.",flags:MessageFlags.Ephemeral});
  if(action==="pause")m.status="paused";
  else if(action==="resume")m.status="active";
  else if(action==="cancel")m.status="cancelled";
- else return i.reply({content:"Acción no válida.",ephemeral:true});
+ else return i.reply({content:"Acción no válida.",flags:MessageFlags.Ephemeral});
  await m.save();
  return i.update({embeds:[panelEmbed(m)],components:panelRows(m)});
 }

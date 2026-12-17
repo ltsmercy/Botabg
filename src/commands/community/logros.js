@@ -1,4 +1,4 @@
-const {SlashCommandBuilder,EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require("discord.js");
+const {SlashCommandBuilder,EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,MessageFlags}=require("discord.js");
 const {list,DEFINITIONS}=require("../../modules/achievements/engine");
 function build(data,user,mode){
  const unlocked=data.unlocked,rows=[];
@@ -37,11 +37,11 @@ module.exports={
  async execute(i){
   const user=i.options.getUser("usuario")||i.user;
   const result=await show(i,user.id);
-  return i.reply({...result.payload,ephemeral:true});
+  return i.reply({...result.payload,flags:MessageFlags.Ephemeral});
  },
  async handleComponent(i){
   const [,mode,userId]=i.customId.split(":");
-  if(userId!==i.user.id&&!i.memberPermissions?.has("ManageGuild"))return i.reply({content:"Solo puedes consultar tus propios logros.",ephemeral:true});
+  if(userId!==i.user.id&&!i.memberPermissions?.has("ManageGuild"))return i.reply({content:"Solo puedes consultar tus propios logros.",flags:MessageFlags.Ephemeral});
   const result=await show(i,userId,mode);
   return i.update(result.payload);
  }

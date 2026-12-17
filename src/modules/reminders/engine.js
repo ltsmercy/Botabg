@@ -1,4 +1,4 @@
-const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require("discord.js");
+const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,MessageFlags}=require("discord.js");
 const Reminder=require("../../models/Reminder");
 function reminderEmbed(r){
  return new EmbedBuilder().setColor(r.status==="active"?0x5865F2:0x95A5A6).setTitle("⏰ Recordatorio ABG")
@@ -41,8 +41,8 @@ function registerReminders(client){
 }
 async function handleComponent(i,action,id){
  const r=await Reminder.findById(id);
- if(!r||r.creatorId!==i.user.id)return i.reply({content:"Este recordatorio no existe o no te pertenece.",ephemeral:true});
- if(r.status!=="active")return i.reply({content:"Este recordatorio ya no está activo.",ephemeral:true});
+ if(!r||r.creatorId!==i.user.id)return i.reply({content:"Este recordatorio no existe o no te pertenece.",flags:MessageFlags.Ephemeral});
+ if(r.status!=="active")return i.reply({content:"Este recordatorio ya no está activo.",flags:MessageFlags.Ephemeral});
  r.status=action==="done"?"completed":"cancelled";await r.save();
  await i.update({embeds:[reminderEmbed(r)],components:[actionRow(r)]});
 }

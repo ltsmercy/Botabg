@@ -1,7 +1,6 @@
 const {
   ActionRowBuilder, RoleSelectMenuBuilder, StringSelectMenuBuilder,
-  EmbedBuilder, PermissionFlagsBits
-}=require("discord.js");
+  EmbedBuilder, PermissionFlagsBits,MessageFlags}=require("discord.js");
 const GuildConfig=require("../../models/GuildConfig");
 
 async function getConfig(guildId){
@@ -13,26 +12,26 @@ function manageable(role,bot){
 }
 async function setup(i){
   if(!i.memberPermissions.has(PermissionFlagsBits.ManageRoles))
-    return i.reply({content:"Necesitas el permiso **Gestionar roles**.",ephemeral:true});
+    return i.reply({content:"Necesitas el permiso **Gestionar roles**.",flags:MessageFlags.Ephemeral});
   const menu=new RoleSelectMenuBuilder().setCustomId("roles:save")
     .setPlaceholder("Elige los roles que los miembros podrán obtener")
     .setMinValues(0).setMaxValues(10);
-  return i.reply({content:"**Configuración de autoroles**\nSelecciona hasta 10 roles. Los miembros podrán obtenerlos o quitárselos desde el panel público.\n\nEl bot debe tener su rol por encima de cada rol seleccionado.",components:[new ActionRowBuilder().addComponents(menu)],ephemeral:true});
+  return i.reply({content:"**Configuración de autoroles**\nSelecciona hasta 10 roles. Los miembros podrán obtenerlos o quitárselos desde el panel público.\n\nEl bot debe tener su rol por encima de cada rol seleccionado.",components:[new ActionRowBuilder().addComponents(menu)],flags:MessageFlags.Ephemeral});
 }
 async function setupJoin(i){
   if(!i.memberPermissions.has(PermissionFlagsBits.ManageRoles))
-    return i.reply({content:"Necesitas el permiso **Gestionar roles**.",ephemeral:true});
+    return i.reply({content:"Necesitas el permiso **Gestionar roles**.",flags:MessageFlags.Ephemeral});
   const menu=new RoleSelectMenuBuilder().setCustomId("roles:join-save")
     .setPlaceholder("Elige los roles automáticos al entrar")
     .setMinValues(0).setMaxValues(10);
-  return i.reply({content:"**Roles automáticos de ingreso**\nSelecciona hasta 10 roles que se asignarán automáticamente a cada nuevo miembro.",components:[new ActionRowBuilder().addComponents(menu)],ephemeral:true});
+  return i.reply({content:"**Roles automáticos de ingreso**\nSelecciona hasta 10 roles que se asignarán automáticamente a cada nuevo miembro.",components:[new ActionRowBuilder().addComponents(menu)],flags:MessageFlags.Ephemeral});
 }
 async function publish(i){
   const c=await GuildConfig.findOne({guildId:i.guild.id});
   const roles=(c?.selfRoles||[]).map(id=>i.guild.roles.cache.get(id)).filter(Boolean);
   const bot=await i.guild.members.fetchMe();
   const valid=roles.filter(r=>manageable(r,bot));
-  if(!valid.length)return i.reply({content:"No hay roles autorrole válidos. Configúralos con `/autoroles`.",ephemeral:true});
+  if(!valid.length)return i.reply({content:"No hay roles autorrole válidos. Configúralos con `/autoroles`.",flags:MessageFlags.Ephemeral});
   const options=valid.slice(0,25).map(r=>({label:r.name.slice(0,100),value:r.id,description:`${r.members.size} miembros · ${r.id}`.slice(0,100)}));
   const menu=new StringSelectMenuBuilder().setCustomId("roles:select")
     .setPlaceholder("Selecciona uno o varios roles").setMinValues(0).setMaxValues(options.length)
@@ -44,7 +43,7 @@ async function publish(i){
 }
 async function saveRoles(i,field){
   if(!i.memberPermissions.has(PermissionFlagsBits.ManageRoles))
-    return i.reply({content:"No tienes permiso para configurar estos roles.",ephemeral:true});
+    return i.reply({content:"No tienes permiso para configurar estos roles.",flags:MessageFlags.Ephemeral});
   const bot=await i.guild.members.fetchMe();
   const ids=[...new Set(i.values)].filter(id=>manageable(i.guild.roles.cache.get(id),bot));
   const c=await getConfig(i.guild.id);c[field]=ids;await c.save();
@@ -65,7 +64,7 @@ async function handleComponent(i,client,action){
     if(add.length)await member.roles.add(add);
     if(remove.length)await member.roles.remove(remove);
     const names=selected.map(id=>i.guild.roles.cache.get(id)?.name).filter(Boolean);
-    return i.reply({content:`✅ Tus roles fueron actualizados.\n${names.length?`**Activos:** ${names.join(", ")}`:"No tienes roles autorrole activos."}`,ephemeral:true});
+    return i.reply({content:`✅ Tus roles fueron actualizados.\n${names.length?`**Activos:** ${names.join(", ")}`:"No tienes roles autorrole activos."}`,flags:MessageFlags.Ephemeral});
   }
 }
 function registerAutoRoles(client){

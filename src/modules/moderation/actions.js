@@ -2,7 +2,7 @@ const Warning=require("../../models/Warning");
 const ModCase=require("../../models/ModCase");
 const ModCaseCounter=require("../../models/ModCaseCounter");
 const GuildConfig=require("../../models/GuildConfig");
-const {EmbedBuilder}=require("discord.js");
+const {EmbedBuilder,MessageFlags}=require("discord.js");
 const {canModerate}=require("./guards");
 
 async function createCase(i,{targetId,action,reason,durationMinutes=null,active=true,metadata={}}){
@@ -27,20 +27,20 @@ async function createCase(i,{targetId,action,reason,durationMinutes=null,active=
 }
 async function run(i,action,target,reason="Sin motivo especificado",duration=10){
  const denied=await canModerate(i,target,action);
- if(denied)return i.reply({content:denied,ephemeral:true});
+ if(denied)return i.reply({content:denied,flags:MessageFlags.Ephemeral});
  try{
   if(action==="ban")await target.ban({reason});
   else if(action==="kick")await target.kick(reason);
   else if(action==="timeout")await target.timeout(duration*60000,reason);
   else if(action==="untimeout")await target.timeout(null,reason);
   else if(action==="warn")await Warning.create({guildId:i.guild.id,userId:target.id,moderatorId:i.user.id,reason});
-  else return i.reply({content:"Acción no válida.",ephemeral:true});
+  else return i.reply({content:"Acción no válida.",flags:MessageFlags.Ephemeral});
   const entry=await createCase(i,{targetId:target.id,action,reason,durationMinutes:action==="timeout"?duration:null,active:false});
   const labels={ban:"fue baneado",kick:"fue expulsado",timeout:`recibió timeout por ${duration} minutos`,untimeout:"ya no tiene timeout",warn:"recibió una advertencia"};
   return i.reply({content:`${action==="warn"?"⚠️":"🛡️"} ${target.user.tag} ${labels[action]}. Motivo: ${reason}\nCaso: **#${entry.caseId}**`});
  }catch(e){
   console.error("[Moderation]",e);
-  return i.reply({content:"No se pudo completar la acción. Revisa los permisos y la jerarquía del bot.",ephemeral:true});
+  return i.reply({content:"No se pudo completar la acción. Revisa los permisos y la jerarquía del bot.",flags:MessageFlags.Ephemeral});
  }
 }
 module.exports={run,createCase};

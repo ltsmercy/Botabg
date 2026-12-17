@@ -1,4 +1,4 @@
-const {SlashCommandBuilder,PermissionFlagsBits,ChannelType,EmbedBuilder}=require("discord.js");
+const {SlashCommandBuilder,PermissionFlagsBits,ChannelType,EmbedBuilder,MessageFlags}=require("discord.js");
 const GuildConfig=require("../../models/GuildConfig");
 const EVENTS=[
  ["messageDelete","Mensajes eliminados"],["messageUpdate","Mensajes editados"],
@@ -24,7 +24,7 @@ module.exports={
   if(sub==="configurar"){
    const ch=i.options.getChannel("canal");
    await GuildConfig.findOneAndUpdate({guildId:i.guildId},{$set:{"eventLogs.enabled":true,"eventLogs.channelId":ch.id}},{upsert:true,setDefaultsOnInsert:true});
-   return i.reply({content:`✅ Registros activados en ${ch}. Usa \`/logs activar\` para elegir los eventos.`,ephemeral:true});
+   return i.reply({content:`✅ Registros activados en ${ch}. Usa \`/logs activar\` para elegir los eventos.`,flags:MessageFlags.Ephemeral});
   }
   const cfg=await GuildConfig.findOne({guildId:i.guildId})||await GuildConfig.create({guildId:i.guildId});
   if(sub==="activar"||sub==="desactivar"){
@@ -32,12 +32,12 @@ module.exports={
    const set=new Set(cfg.eventLogs.events||[]);
    if(sub==="activar")set.add(event);else set.delete(event);
    cfg.eventLogs.events=[...set];await cfg.save();
-   return i.reply({content:`✅ Registro de **${names[event]}** ${sub==="activar"?"activado":"desactivado"}.`,ephemeral:true});
+   return i.reply({content:`✅ Registro de **${names[event]}** ${sub==="activar"?"activado":"desactivado"}.`,flags:MessageFlags.Ephemeral});
   }
-  if(sub==="todo"){cfg.eventLogs.events=EVENTS.map(x=>x[0]);await cfg.save();return i.reply({content:"✅ Todos los eventos están activados.",ephemeral:true});}
+  if(sub==="todo"){cfg.eventLogs.events=EVENTS.map(x=>x[0]);await cfg.save();return i.reply({content:"✅ Todos los eventos están activados.",flags:MessageFlags.Ephemeral});}
   const active=new Set(cfg.eventLogs.events||[]);
   const embed=new EmbedBuilder().setColor(0x5865F2).setTitle("📋 Configuración de logs")
    .setDescription(`**Estado:** ${cfg.eventLogs.enabled?"🟢 Activo":"⚪ Inactivo"}\n**Canal:** ${cfg.eventLogs.channelId?`<#${cfg.eventLogs.channelId}>`:"No configurado"}\n\n${EVENTS.map(([id,label])=>`${active.has(id)?"🟢":"⚪"} ${label}`).join("\n")}`);
-  return i.reply({embeds:[embed],ephemeral:true});
+  return i.reply({embeds:[embed],flags:MessageFlags.Ephemeral});
  }
 };

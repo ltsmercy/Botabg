@@ -1,4 +1,4 @@
-const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require("discord.js");
+const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,MessageFlags}=require("discord.js");
 const Giveaway=require("../../models/Giveaway");
 const TICK_MS=15000;
 function formatEmbed(g){
@@ -31,12 +31,12 @@ function registerGiveaways(client){
 }
 async function joinGiveaway(i,messageId){
  const g=await Giveaway.findOne({messageId});
- if(!g||g.status!=="active"||g.endsAt<=new Date())return i.reply({content:"Este sorteo ya terminó o no existe.",ephemeral:true});
- if(i.user.bot)return i.reply({content:"Los bots no pueden participar.",ephemeral:true});
+ if(!g||g.status!=="active"||g.endsAt<=new Date())return i.reply({content:"Este sorteo ya terminó o no existe.",flags:MessageFlags.Ephemeral});
+ if(i.user.bot)return i.reply({content:"Los bots no pueden participar.",flags:MessageFlags.Ephemeral});
  const already=g.participants.includes(i.user.id);
  const update=await Giveaway.findOneAndUpdate({messageId,status:"active",endsAt:{$gt:new Date()}},already?{$pull:{participants:i.user.id}}:{$addToSet:{participants:i.user.id}},{new:true});
- if(!update)return i.reply({content:"El sorteo acaba de finalizar.",ephemeral:true});
- await i.reply({content:already?"Has salido del sorteo.":"¡Estás participando! Mucha suerte. Puedes pulsar de nuevo para salir.",ephemeral:true});
+ if(!update)return i.reply({content:"El sorteo acaba de finalizar.",flags:MessageFlags.Ephemeral});
+ await i.reply({content:already?"Has salido del sorteo.":"¡Estás participando! Mucha suerte. Puedes pulsar de nuevo para salir.",flags:MessageFlags.Ephemeral});
  await refresh(i.client,update);
 }
 module.exports={registerGiveaways,joinGiveaway,finish,formatEmbed,row};
