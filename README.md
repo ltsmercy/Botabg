@@ -221,3 +221,10 @@ Configura `/antinuke activar` para recibir alertas ante acciones administrativas
 
 ### Verificación por botón (v1.4.8)
 Usa `/verificacion publicar` en el canal deseado y selecciona el rol que recibirán los miembros. También están disponibles `/verificacion estado` y `/verificacion desactivar`. El bot necesita `Gestionar roles` y su rol debe estar por encima del rol de verificación.
+
+
+### Registro de comandos Slash (v1.4.10)
+- El bot debe estar invitado con los scopes `bot` y `applications.commands`.
+- Para registrar y probar inmediatamente en un servidor, define `DISCORD_GUILD_ID` con el ID del servidor y ejecuta `npm run deploy` una vez.
+- Si `DISCORD_GUILD_ID` no está definido, los comandos se registran globalmente y Discord puede tardar hasta una hora en mostrarlos.
+- El script confirma en la API de Discord que `/help` quedó registrado y comprueba que `DISCORD_CLIENT_ID` corresponda al token.

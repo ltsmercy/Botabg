@@ -12,3 +12,29 @@
 
 ## v1.4.9
 - Reparación del registro de `/help`, actualización de respuestas efímeras y cierre ordenado ante SIGTERM.
+
+
+## v1.4.10
+- Reparado el registro Slash: validación cruzada de token e ID de aplicación, soporte de registro por servidor y verificación posterior en Discord.
+
+## v1.4.11
+- Presentación global de respuestas Slash con embeds ABG y menú desplegable de exploración por categoría.
+
+
+## v1.4.12
+- Mejora del navegador visual de Slash Commands: detalles de opciones, orden alfabético y controles de componentes más seguros.
+
+## v1.4.13
+- Nuevo `/panel`: centro de control interactivo que abre los paneles reales de seis módulos existentes.
+
+
+## v1.4.14
+- Nuevo panel interactivo de niveles/XP, conectado a MongoDB y accesible desde `/panel`.
+
+
+## v1.4.15
+- Panel interactivo de sugerencias con configuración de canales, activación y vista de propuestas recientes.
+
+
+## v1.4.16
+- Panel interactivo de automatizaciones para crear y administrar reglas con modales, botones y menús.
