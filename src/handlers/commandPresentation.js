@@ -1,3 +1,4 @@
+const path = require('node:path');
 const { EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, MessageFlags } = require('discord.js');
 const COLOR = 0x5865F2;
 function categoryLabel(category='tools') {
@@ -26,9 +27,37 @@ function makeMenu(client, command) {
     .setCustomId(`abgmenu:${category}`).setPlaceholder(`Explorar ${categoryLabel(category)}…`)
     .addOptions(entries.map(c => ({label:`/${c.data.name}`.slice(0,100),description:commandDescription(c).slice(0,100),value:c.data.name,default:c.data.name===command.data.name}))));
 }
+
+const PANEL_BANNERS = {
+  help: 'abg-help-banner.png', panel: 'abg-control-banner.png',
+  modpanel: 'abg-moderation-banner.png', automod: 'abg-automod-banner.png',
+  welcome: 'abg-welcome-banner.png', autoroles: 'abg-autoroles-banner.png',
+  'economy-panel': 'abg-economy-banner.png', 'ticket-panel': 'abg-support-banner.png',
+  'ticket-config': 'abg-support-banner.png', 'levels-panel': 'abg-levels-banner.png',
+  'suggestions-panel': 'abg-suggestions-banner.png', 'automatizaciones-panel': 'abg-automation-banner.png',
+  invitaciones: 'abg-invites-banner.png'
+};
+function addPanelBanner(payload, command) {
+  const filename = PANEL_BANNERS[command?.data?.name];
+  if (!filename || !payload || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+  const fullPath = path.resolve(__dirname, '../../assets', filename);
+  if (!require('node:fs').existsSync(fullPath)) return payload;
+  const out = { ...payload };
+  const embeds = [...(out.embeds || [])];
+  if (embeds.length) {
+    try { const first = EmbedBuilder.from(embeds[0]); first.setImage(`attachment://${filename}`); embeds[0] = first; out.embeds = embeds; } catch {}
+  }
+  const files = [...(out.files || [])];
+  const already = files.some(f => f?.name === filename || f?.attachment?.name === filename);
+  if (!already) files.push({ attachment: fullPath, name: filename });
+  out.files = files;
+  return out;
+}
+
 function normalizePayload(payload, client, command) {
   if (typeof payload === 'string') payload = { content: payload };
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+  payload = addPanelBanner(payload, command);
   const out = { ...payload }, embeds = [...(out.embeds || [])];
   if (!embeds.length && out.content) {
     embeds.push(new EmbedBuilder().setColor(COLOR).setTitle(`ABG · /${command.data.name}`)
