@@ -204,3 +204,7 @@ Los datos se consultan desde los mismos modelos MongoDB usados por niveles, econ
 
 ## Homedroid (importante)
 Configura el servicio permanente del bot para ejecutar `npm start`. El comando `npm run deploy` registra los comandos Slash y debe ejecutarse una sola vez después de actualizar el código; no debe quedar como proceso permanente. ABG expone `/health` en el puerto indicado por `PORT` (0.0.0.0) para el chequeo del despliegue.
+
+
+### ABG 1.4.3
+Se corrigieron los códigos de idioma inglés de las localizaciones de comandos para que Discord.js pueda cargar `/nickname` y `/role`.

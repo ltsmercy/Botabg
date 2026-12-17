@@ -2,23 +2,23 @@ const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("disc
 
 const descriptions = {
   es: { command: "Añade o retira un rol a un miembro", add: "Añade un rol al miembro", remove: "Retira un rol del miembro", user: "Miembro objetivo", role: "Rol que se administrará", reason: "Motivo de la modificación" },
-  en: { command: "Add or remove a role from a member", add: "Add a role to the member", remove: "Remove a role from the member", user: "Target member", role: "Role to manage", reason: "Reason for the change" },
+  "en-US": { command: "Add or remove a role from a member", add: "Add a role to the member", remove: "Remove a role from the member", user: "Target member", role: "Role to manage", reason: "Reason for the change" },
   it: { command: "Aggiunge o rimuove un ruolo da un membro", add: "Aggiunge un ruolo al membro", remove: "Rimuove un ruolo dal membro", user: "Membro interessato", role: "Ruolo da gestire", reason: "Motivo della modifica" }
 };
 const d = descriptions.es;
 const data = new SlashCommandBuilder()
   .setName("role")
   .setDescription(d.command)
-  .setDescriptionLocalizations({ en: descriptions.en.command, it: descriptions.it.command })
+  .setDescriptionLocalizations({ "en-US": descriptions.en.command, it: descriptions.it.command })
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
-  .addSubcommand(s => s.setName("add").setDescription(d.add).setDescriptionLocalizations({en:descriptions.en.add,it:descriptions.it.add})
-    .addUserOption(o=>o.setName("usuario").setDescription(d.user).setDescriptionLocalizations({en:descriptions.en.user,it:descriptions.it.user}).setRequired(true))
-    .addRoleOption(o=>o.setName("rol").setDescription(d.role).setDescriptionLocalizations({en:descriptions.en.role,it:descriptions.it.role}).setRequired(true))
-    .addStringOption(o=>o.setName("motivo").setDescription(d.reason).setDescriptionLocalizations({en:descriptions.en.reason,it:descriptions.it.reason})))
-  .addSubcommand(s => s.setName("remove").setDescription(d.remove).setDescriptionLocalizations({en:descriptions.en.remove,it:descriptions.it.remove})
-    .addUserOption(o=>o.setName("usuario").setDescription(d.user).setDescriptionLocalizations({en:descriptions.en.user,it:descriptions.it.user}).setRequired(true))
-    .addRoleOption(o=>o.setName("rol").setDescription(d.role).setDescriptionLocalizations({en:descriptions.en.role,it:descriptions.it.role}).setRequired(true))
-    .addStringOption(o=>o.setName("motivo").setDescription(d.reason).setDescriptionLocalizations({en:descriptions.en.reason,it:descriptions.it.reason})));
+  .addSubcommand(s => s.setName("add").setDescription(d.add).setDescriptionLocalizations({"en-US":descriptions.en.add,it:descriptions.it.add})
+    .addUserOption(o=>o.setName("usuario").setDescription(d.user).setDescriptionLocalizations({"en-US":descriptions.en.user,it:descriptions.it.user}).setRequired(true))
+    .addRoleOption(o=>o.setName("rol").setDescription(d.role).setDescriptionLocalizations({"en-US":descriptions.en.role,it:descriptions.it.role}).setRequired(true))
+    .addStringOption(o=>o.setName("motivo").setDescription(d.reason).setDescriptionLocalizations({"en-US":descriptions.en.reason,it:descriptions.it.reason})))
+  .addSubcommand(s => s.setName("remove").setDescription(d.remove).setDescriptionLocalizations({"en-US":descriptions.en.remove,it:descriptions.it.remove})
+    .addUserOption(o=>o.setName("usuario").setDescription(d.user).setDescriptionLocalizations({"en-US":descriptions.en.user,it:descriptions.it.user}).setRequired(true))
+    .addRoleOption(o=>o.setName("rol").setDescription(d.role).setDescriptionLocalizations({"en-US":descriptions.en.role,it:descriptions.it.role}).setRequired(true))
+    .addStringOption(o=>o.setName("motivo").setDescription(d.reason).setDescriptionLocalizations({"en-US":descriptions.en.reason,it:descriptions.it.reason})));
 
 module.exports = { data, async execute(i) {
   if (!i.inGuild()) return i.reply({content:"Este comando solo se puede usar en un servidor.",ephemeral:true});

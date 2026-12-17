@@ -2,12 +2,12 @@ const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("disc
 const data = new SlashCommandBuilder()
   .setName("nickname")
   .setDescription("Cambia o restablece el apodo de un miembro")
-  .setDescriptionLocalizations({en:"Change or reset a member's nickname",it:"Cambia o ripristina il soprannome di un membro"})
+  .setDescriptionLocalizations({"en-US":"Change or reset a member's nickname",it:"Cambia o ripristina il soprannome di un membro"})
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageNicknames)
-  .addSubcommand(s=>s.setName("set").setDescription("Establece un nuevo apodo").setDescriptionLocalizations({en:"Set a new nickname",it:"Imposta un nuovo soprannome"})
+  .addSubcommand(s=>s.setName("set").setDescription("Establece un nuevo apodo").setDescriptionLocalizations({"en-US":"Set a new nickname",it:"Imposta un nuovo soprannome"})
     .addUserOption(o=>o.setName("usuario").setDescription("Miembro objetivo").setRequired(true))
     .addStringOption(o=>o.setName("apodo").setDescription("Nuevo apodo (máximo 32 caracteres)").setMaxLength(32).setRequired(true)))
-  .addSubcommand(s=>s.setName("reset").setDescription("Restablece el apodo").setDescriptionLocalizations({en:"Reset nickname",it:"Reimposta il soprannome"})
+  .addSubcommand(s=>s.setName("reset").setDescription("Restablece el apodo").setDescriptionLocalizations({"en-US":"Reset nickname",it:"Reimposta il soprannome"})
     .addUserOption(o=>o.setName("usuario").setDescription("Miembro objetivo").setRequired(true)));
 module.exports={data,async execute(i){
   if(!i.inGuild()) return i.reply({content:"Este comando solo se puede usar en un servidor.",ephemeral:true});

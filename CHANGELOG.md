@@ -1,4 +1,9 @@
-# Changelog ABG
+# Changelog
+
+## 1.4.3
+- Fix: claves de localización inglesas compatibles con Discord.js (`en-US`).
+
+ABG
 
 ## 1.4.1
 - Añadido `/unban` para retirar el veto a un usuario mediante su ID.
