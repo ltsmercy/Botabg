@@ -1,0 +1,1 @@
+const {SlashCommandBuilder,PermissionFlagsBits}=require("discord.js");const {publishPanel}=require("../../modules/support/tickets");module.exports={data:new SlashCommandBuilder().setName("ticket-panel").setDescription("Publica el panel para abrir tickets").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),async execute(i){return publishPanel(i);}};

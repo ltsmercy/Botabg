@@ -1,0 +1,11 @@
+{
+  "common": {
+    "error": "Si è verificato un errore",
+    "success": "Azione completata"
+  },
+  "commands": {
+    "rank": "Mostra il tuo livello e la tua esperienza",
+    "leaderboard": "Mostra la classifica esperienza del server",
+    "levelsConfig": "Configura il sistema dei livelli"
+  }
+}

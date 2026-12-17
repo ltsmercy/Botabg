@@ -1,0 +1,22 @@
+const {Client,GatewayIntentBits,Partials,Collection,Events}=require("discord.js");
+const config=require("./config"); const mongoose=require("mongoose");
+const {loadCommands}=require("./handlers/commandHandler");
+const {registerInteractionHandler}=require("./handlers/interactionHandler");
+const {registerPrefixHandler}=require("./handlers/prefixHandler");
+const {registerAutoMod}=require("./modules/automod/engine");
+const {registerWelcome}=require("./modules/community/welcomeEngine");
+const {registerLevels}=require("./modules/levels/engine");
+const {registerGiveaways}=require("./modules/giveaways/engine");
+const {registerPolls}=require("./modules/polls/engine");
+const {registerReminders}=require("./modules/reminders/engine");
+const {registerScheduledMessages}=require("./modules/scheduledMessages/engine");
+const {registerBirthdays}=require("./modules/birthdays/engine");
+const {registerInvites}=require("./modules/community/invitesEngine");
+const {registerAutoRoles}=require("./modules/community/selfRoles");
+const {registerTempVoice}=require("./modules/community/tempVoice");
+const {registerAutoResponses}=require("./modules/community/autoResponses");
+const {registerEventLogs}=require("./modules/admin/eventLogs");
+if(!config.token||!config.clientId||!config.mongoUri){console.error("Faltan DISCORD_TOKEN, DISCORD_CLIENT_ID o MONGODB_URI en .env");process.exit(1);}
+const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMembers,GatewayIntentBits.GuildInvites,GatewayIntentBits.GuildMessages,GatewayIntentBits.MessageContent],partials:[Partials.Channel,Partials.GuildMember,Partials.User]});
+client.commands=new Collection();client.prefix=config.prefix;
+(async()=>{await mongoose.connect(config.mongoUri);console.log("MongoDB conectado");loadCommands(client);registerInteractionHandler(client);registerPrefixHandler(client);registerAutoMod(client);registerWelcome(client);registerLevels(client);registerGiveaways(client);registerPolls(client);registerReminders(client);registerScheduledMessages(client);registerBirthdays(client);registerInvites(client);registerAutoRoles(client);registerTempVoice(client);registerAutoResponses(client);registerEventLogs(client);client.once(Events.ClientReady,c=>console.log(`ABG conectado como ${c.user.tag}`));await client.login(config.token);})().catch(e=>{console.error("Error al iniciar ABG:",e);process.exit(1);});

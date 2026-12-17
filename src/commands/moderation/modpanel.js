@@ -1,0 +1,1 @@
+const {SlashCommandBuilder,PermissionFlagsBits}=require("discord.js");const {show}=require("../../modules/moderation/panel");module.exports={data:new SlashCommandBuilder().setName("modpanel").setDescription("Panel interactivo de moderación").setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),async execute(i){return show(i);}};

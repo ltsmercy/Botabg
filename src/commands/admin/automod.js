@@ -1,0 +1,1 @@
+const {SlashCommandBuilder,PermissionFlagsBits}=require("discord.js");const {show}=require("../../modules/automod/panel");module.exports={data:new SlashCommandBuilder().setName("automod").setDescription("Abre el panel interactivo de AutoMod").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),async execute(i){return show(i);}};

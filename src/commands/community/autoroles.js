@@ -1,0 +1,1 @@
+const {SlashCommandBuilder,PermissionFlagsBits}=require("discord.js");const {setup}=require("../../modules/community/selfRoles");module.exports={data:new SlashCommandBuilder().setName("autoroles").setDescription("Configura roles que los miembros pueden asignarse").setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),async execute(i){return setup(i);}};

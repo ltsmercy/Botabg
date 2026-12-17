@@ -1,0 +1,1 @@
+const {SlashCommandBuilder,PermissionFlagsBits}=require("discord.js");const {show}=require("../../modules/community/welcomePanel");module.exports={data:new SlashCommandBuilder().setName("welcome").setDescription("Configura bienvenida y despedida").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),async execute(i){return show(i);}};

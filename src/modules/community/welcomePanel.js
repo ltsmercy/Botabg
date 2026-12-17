@@ -1,0 +1,108 @@
+const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,ModalBuilder,TextInputBuilder,TextInputStyle,ChannelSelectMenuBuilder,ChannelType,PermissionFlagsBits}=require("discord.js");
+const GuildConfig=require("../../models/GuildConfig");
+function buildPanel(c){
+ const w=c.welcome,g=c.goodbye;
+ const e=new EmbedBuilder().setColor(0x5865F2).setTitle("👋 ABG · Bienvenida y despedida")
+  .setDescription(`**Bienvenida:** ${w.enabled?"Activada":"Desactivada"}\nCanal: ${w.channelId?`<#${w.channelId}>`:"No configurado"}\nMensaje: ${w.message}\nColor: ${w.color||"#5865F2"}\nImagen: ${w.imageUrl?"Configurada":"No configurada"}\nPie: ${w.footer||"Sin pie"}\n\n**Despedida:** ${g.enabled?"Activada":"Desactivada"}\nCanal: ${g.channelId?`<#${g.channelId}>`:"No configurado"}\nMensaje: ${g.message}\nTítulo: ${g.title||"👋 Hasta pronto"}\nColor: ${g.color||"#747F8D"}\nImagen: ${g.imageUrl?"Configurada":"No configurada"}\nPie: ${g.footer||"Sin pie"}`)
+  .setFooter({text:"Variables: {user}, {username}, {server}, {count} · Diseño independiente para bienvenida y despedida"});
+ const r1=new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId("welcome:togglein").setLabel(w.enabled?"Desactivar bienvenida":"Activar bienvenida").setStyle(w.enabled?ButtonStyle.Danger:ButtonStyle.Success),
+  new ButtonBuilder().setCustomId("welcome:channelin").setLabel("Canal bienvenida").setStyle(ButtonStyle.Primary),
+  new ButtonBuilder().setCustomId("welcome:messagein").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary));
+ const r2=new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId("welcome:toggleout").setLabel(g.enabled?"Desactivar despedida":"Activar despedida").setStyle(g.enabled?ButtonStyle.Danger:ButtonStyle.Success),
+  new ButtonBuilder().setCustomId("welcome:channelout").setLabel("Canal despedida").setStyle(ButtonStyle.Primary),
+  new ButtonBuilder().setCustomId("welcome:messageout").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary));
+ const r3=new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId("welcome:design").setLabel("Diseño de tarjeta").setEmoji("🎨").setStyle(ButtonStyle.Primary),
+  new ButtonBuilder().setCustomId("welcome:preview").setLabel("Vista previa").setEmoji("👁️").setStyle(ButtonStyle.Success));
+ const r4=new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId("welcome:designout").setLabel("Diseño despedida").setEmoji("🎨").setStyle(ButtonStyle.Primary),
+  new ButtonBuilder().setCustomId("welcome:previewout").setLabel("Vista previa despedida").setEmoji("👁️").setStyle(ButtonStyle.Success));
+ return {embeds:[e],components:[r1,r2,r3,r4],ephemeral:true};
+}
+async function show(i){
+ if(!i.memberPermissions.has(PermissionFlagsBits.ManageGuild))return i.reply({content:"Necesitas Administrar servidor.",ephemeral:true});
+ const c=await GuildConfig.findOne({guildId:i.guild.id})||await GuildConfig.create({guildId:i.guild.id});
+ return i.reply(buildPanel(c));
+}
+async function handleComponent(i,client,action){
+ if(!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild))return i.reply({content:"Necesitas Administrar servidor.",ephemeral:true});
+ const c=await GuildConfig.findOne({guildId:i.guild.id})||await GuildConfig.create({guildId:i.guild.id});
+ if(action==="togglein"||action==="toggleout"){
+  const key=action==="togglein"?"welcome.enabled":"goodbye.enabled";c.set(key,!c.get(key));await c.save();
+  return i.update(buildPanel(c));
+ }
+ if(action==="channelin"||action==="channelout"){
+  const key=action==="channelin"?"welcome":"goodbye";
+  const select=new ChannelSelectMenuBuilder().setCustomId(`welcome:setchannel:${key}`).setPlaceholder("Selecciona un canal de texto").addChannelTypes(ChannelType.GuildText);
+  return i.reply({content:"Selecciona el canal:",components:[new ActionRowBuilder().addComponents(select)],ephemeral:true});
+ }
+ if(action==="setchannel"){
+  const key=i.customId.split(":")[2],id=i.values[0];c.set(`${key}.channelId`,id);await c.save();
+  return i.update({content:`✅ Canal configurado: <#${id}>`,components:[]});
+ }
+ if(action==="messagein"||action==="messageout"){
+  const key=action==="messagein"?"welcome":"goodbye";
+  const m=new ModalBuilder().setCustomId(`welcome:savemessage:${key}`).setTitle("Editar mensaje");
+  m.addComponents(
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("title").setLabel("Título (opcional)").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(200)),
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("message").setLabel("Mensaje").setStyle(TextInputStyle.Paragraph).setRequired(true).setMaxLength(1800)));
+  return i.showModal(m);
+ }
+ if(action==="savemessage"){
+  const key=i.customId.split(":")[2],msg=i.fields.getTextInputValue("message"),title=i.fields.getTextInputValue("title");
+  c.set(`${key}.message`,msg);if(key==="welcome"&&title)c.set("welcome.title",title);
+  await c.save();return i.reply({content:"✅ Mensaje guardado.",ephemeral:true});
+ }
+ if(action==="design"){
+  const m=new ModalBuilder().setCustomId("welcome:savedesign").setTitle("Diseño de tarjeta de bienvenida");
+  m.addComponents(
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("color").setLabel("Color HEX (ej. #5865F2)").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(7).setValue(c.welcome.color||"#5865F2")),
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("image").setLabel("URL de imagen/banner (opcional)").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(500).setValue(c.welcome.imageUrl||"")),
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("footer").setLabel("Texto del pie").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(200).setValue(c.welcome.footer||"")));
+  return i.showModal(m);
+ }
+ if(action==="designout"){
+  const m=new ModalBuilder().setCustomId("welcome:savedesignout").setTitle("Diseño de despedida");
+  m.addComponents(
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("title").setLabel("Título").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(200).setValue(c.goodbye.title||"👋 Hasta pronto")),
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("color").setLabel("Color HEX (ej. #747F8D)").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(7).setValue(c.goodbye.color||"#747F8D")),
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("image").setLabel("URL HTTPS de imagen/banner").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(500).setValue(c.goodbye.imageUrl||"")),
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("footer").setLabel("Texto del pie").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(200).setValue(c.goodbye.footer||"")));
+  return i.showModal(m);
+ }
+ if(action==="savedesignout"){
+  const title=i.fields.getTextInputValue("title").trim()||"👋 Hasta pronto";
+  const color=i.fields.getTextInputValue("color").trim()||"#747F8D";
+  const image=i.fields.getTextInputValue("image").trim();
+  const footer=i.fields.getTextInputValue("footer").trim();
+  if(!/^#[0-9A-Fa-f]{6}$/.test(color))return i.reply({content:"❌ El color debe tener formato HEX, por ejemplo #747F8D.",ephemeral:true});
+  if(image&&!/^https:\/\/\S+$/i.test(image))return i.reply({content:"❌ La imagen debe usar una URL HTTPS válida.",ephemeral:true});
+  c.goodbye.title=title;c.goodbye.color=color;c.goodbye.imageUrl=image||null;c.goodbye.footer=footer;await c.save();
+  return i.reply({content:"✅ Diseño de despedida actualizado.",ephemeral:true});
+ }
+ if(action==="previewout"){
+  const replace=t=>String(t||"").replaceAll("{user}",`${i.member}`).replaceAll("{username}",i.user.username).replaceAll("{server}",i.guild.name).replaceAll("{count}",String(i.guild.memberCount));
+  const e=new EmbedBuilder().setColor(c.goodbye.color||"#747F8D").setTitle(replace(c.goodbye.title||"👋 Hasta pronto")).setDescription(replace(c.goodbye.message)).setThumbnail(i.user.displayAvatarURL()).setFooter({text:replace(c.goodbye.footer||"ABG • Despedida")});
+  if(c.goodbye.imageUrl)e.setImage(c.goodbye.imageUrl);
+  return i.reply({content:"Vista previa de la despedida:",embeds:[e],ephemeral:true});
+ }
+ if(action==="savedesign"){
+  const color=i.fields.getTextInputValue("color").trim()||"#5865F2";
+  const image=i.fields.getTextInputValue("image").trim();
+  const footer=i.fields.getTextInputValue("footer").trim();
+  if(!/^#[0-9A-Fa-f]{6}$/.test(color))return i.reply({content:"❌ El color debe tener formato HEX, por ejemplo #5865F2.",ephemeral:true});
+  if(image&&!/^https:\/\/\S+$/i.test(image))return i.reply({content:"❌ La imagen debe usar una URL HTTPS válida.",ephemeral:true});
+  c.welcome.color=color;c.welcome.imageUrl=image||null;c.welcome.footer=footer;await c.save();
+  return i.reply({content:"✅ Diseño de bienvenida actualizado.",ephemeral:true});
+ }
+ if(action==="preview"){
+  const member=i.member;
+  const replace=t=>String(t||"").replaceAll("{user}",`${member}`).replaceAll("{username}",i.user.username).replaceAll("{server}",i.guild.name).replaceAll("{count}",String(i.guild.memberCount));
+  const e=new EmbedBuilder().setColor(c.welcome.color||"#5865F2").setTitle(replace(c.welcome.title||"¡Nuevo miembro!")).setDescription(replace(c.welcome.message)).setThumbnail(i.user.displayAvatarURL()).setFooter({text:replace(c.welcome.footer||"ABG • Bienvenida")});
+  if(c.welcome.imageUrl)e.setImage(c.welcome.imageUrl);
+  return i.reply({content:"Vista previa de la tarjeta:",embeds:[e],ephemeral:true});
+ }
+}
+module.exports={show,handleComponent};

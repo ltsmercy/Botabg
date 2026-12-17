@@ -1,0 +1,1 @@
+const {SlashCommandBuilder}=require("discord.js");module.exports={data:new SlashCommandBuilder().setName("ping").setDescription("Comprueba la latencia"),async execute(i,c){await i.reply(`🏓 Pong! ${c.ws.ping}ms`);}};

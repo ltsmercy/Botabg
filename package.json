@@ -1,0 +1,21 @@
+{
+  "name": "abg-discord-bot",
+  "version": "1.2.9",
+  "description": "ABG modular Discord bot",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "deploy": "node scripts/deploy-commands.js",
+    "check": "node scripts/check.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.25.1",
+    "dotenv": "^16.4.7",
+    "mongoose": "^8.9.5"
+  }
+}

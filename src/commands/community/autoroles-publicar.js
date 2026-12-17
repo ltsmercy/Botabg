@@ -1,0 +1,1 @@
+const {SlashCommandBuilder,PermissionFlagsBits}=require("discord.js");const {publish}=require("../../modules/community/selfRoles");module.exports={data:new SlashCommandBuilder().setName("autoroles-publicar").setDescription("Publica el panel de autorroles en el canal actual").setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),async execute(i){return publish(i);}};
