@@ -3,6 +3,7 @@ const {decorateInteraction,handleCommandMenu}=require("./commandPresentation");
 function registerInteractionHandler(client){client.on(Events.InteractionCreate,async i=>{try{
  if(i.isChatInputCommand()){const c=client.commands.get(i.commandName);if(c){decorateInteraction(i,client,c);await c.execute(i,client);}return;}
  if(i.isStringSelectMenu() && i.customId.startsWith("abgmenu:"))return handleCommandMenu(i,client);
+ if(i.isButton() && i.customId === "hub:refresh"){const command=client.commands.get("panel");if(!command)return i.reply({content:"El panel central no está cargado. Reinicia ABG.",flags:MessageFlags.Ephemeral});return command.execute(i,client);}
  if(i.isStringSelectMenu() && i.customId === "hub:open"){
   const commandName=i.values[0];
   const allowed=new Set(["modpanel","automod","welcome","autoroles","economy-panel","ticket-panel","ticket-config","levels-panel","suggestions-panel","automatizaciones-panel","invitaciones"]);
