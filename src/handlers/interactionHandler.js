@@ -1,8 +1,9 @@
 const {Events}=require("discord.js");
 function registerInteractionHandler(client){client.on(Events.InteractionCreate,async i=>{try{
  if(i.isChatInputCommand()){const c=client.commands.get(i.commandName);if(c)await c.execute(i,client);return;}
- if(i.isStringSelectMenu()||i.isRoleSelectMenu()||i.isButton()||i.isModalSubmit()){
+ if(i.isStringSelectMenu()||i.isRoleSelectMenu()||i.isChannelSelectMenu()||i.isButton()||i.isModalSubmit()){
   const [ns,action,...rest]=i.customId.split(":");
+  if(ns==="embed"){if(i.isModalSubmit())return require("../modules/tools/embedBuilder").handleModal(i,action,rest[0]);return require("../modules/tools/embedBuilder").handleComponent(i,action,rest[0]);}
   if(ns==="suggest")return require("../modules/community/suggestions").handleComponent(i);
   if(ns==="giveaway"&&action==="join")return require("../modules/giveaways/engine").joinGiveaway(i,rest[0]);
   if(ns==="poll"&&action==="vote")return require("../modules/polls/engine").vote(i,rest[0],Number(rest[1]));

@@ -1,9 +1,13 @@
-const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,ModalBuilder,TextInputBuilder,TextInputStyle,ChannelSelectMenuBuilder,ChannelType,PermissionFlagsBits}=require("discord.js");
+const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,ModalBuilder,TextInputBuilder,TextInputStyle,ChannelSelectMenuBuilder,ChannelType,PermissionFlagsBits,AttachmentBuilder}=require("discord.js");
+const {renderWelcomeCard,renderGoodbyeCard}=require("./welcomeCard");
 const GuildConfig=require("../../models/GuildConfig");
 function buildPanel(c){
  const w=c.welcome,g=c.goodbye;
  const e=new EmbedBuilder().setColor(0x5865F2).setTitle("👋 ABG · Bienvenida y despedida")
-  .setDescription(`**Bienvenida:** ${w.enabled?"Activada":"Desactivada"}\nCanal: ${w.channelId?`<#${w.channelId}>`:"No configurado"}\nMensaje: ${w.message}\nColor: ${w.color||"#5865F2"}\nImagen: ${w.imageUrl?"Configurada":"No configurada"}\nPie: ${w.footer||"Sin pie"}\n\n**Despedida:** ${g.enabled?"Activada":"Desactivada"}\nCanal: ${g.channelId?`<#${g.channelId}>`:"No configurado"}\nMensaje: ${g.message}\nTítulo: ${g.title||"👋 Hasta pronto"}\nColor: ${g.color||"#747F8D"}\nImagen: ${g.imageUrl?"Configurada":"No configurada"}\nPie: ${g.footer||"Sin pie"}`)
+  .setDescription(`**Bienvenida:** ${w.enabled?"Activada":"Desactivada"}\nCanal: ${w.channelId?`<#${w.channelId}>`:"No configurado"}\nMensaje: ${w.message}\nColor: ${w.color||"#5865F2"}\nImagen: ${w.imageUrl?"Configurada":"No configurada"}\nPie: ${w.footer||"Sin pie"}
+Tarjeta gráfica: ${w.cardEnabled?"Activada":"Desactivada"}
+Color tarjeta: ${w.cardAccentColor||"#5865F2"}
+Avatar en tarjeta: ${w.cardShowAvatar===false?"Oculto":"Visible"}\n\n**Despedida:** ${g.enabled?"Activada":"Desactivada"}\nCanal: ${g.channelId?`<#${g.channelId}>`:"No configurado"}\nMensaje: ${g.message}\nTítulo: ${g.title||"👋 Hasta pronto"}\nColor: ${g.color||"#747F8D"}\nImagen: ${g.imageUrl?"Configurada":"No configurada"}\nPie: ${g.footer||"Sin pie"}`)
   .setFooter({text:"Variables: {user}, {username}, {server}, {count} · Diseño independiente para bienvenida y despedida"});
  const r1=new ActionRowBuilder().addComponents(
   new ButtonBuilder().setCustomId("welcome:togglein").setLabel(w.enabled?"Desactivar bienvenida":"Activar bienvenida").setStyle(w.enabled?ButtonStyle.Danger:ButtonStyle.Success),
@@ -18,8 +22,16 @@ function buildPanel(c){
   new ButtonBuilder().setCustomId("welcome:preview").setLabel("Vista previa").setEmoji("👁️").setStyle(ButtonStyle.Success));
  const r4=new ActionRowBuilder().addComponents(
   new ButtonBuilder().setCustomId("welcome:designout").setLabel("Diseño despedida").setEmoji("🎨").setStyle(ButtonStyle.Primary),
-  new ButtonBuilder().setCustomId("welcome:previewout").setLabel("Vista previa despedida").setEmoji("👁️").setStyle(ButtonStyle.Success));
- return {embeds:[e],components:[r1,r2,r3,r4],ephemeral:true};
+  new ButtonBuilder().setCustomId("welcome:previewout").setLabel("Vista previa despedida").setEmoji("👁️").setStyle(ButtonStyle.Success),
+  new ButtonBuilder().setCustomId("welcome:cardouttoggle").setLabel(g.cardEnabled?"Desactivar tarjeta salida":"Activar tarjeta salida").setEmoji("🖼️").setStyle(g.cardEnabled?ButtonStyle.Danger:ButtonStyle.Success),
+  new ButtonBuilder().setCustomId("welcome:cardoutsettings").setLabel("Diseñar salida").setEmoji("🎨").setStyle(ButtonStyle.Primary),
+  new ButtonBuilder().setCustomId("welcome:cardoutpreview").setLabel("Previsualizar salida").setEmoji("👁️").setStyle(ButtonStyle.Success));
+ const r5=new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId("welcome:cardtoggle").setLabel(w.cardEnabled?"Desactivar tarjeta":"Activar tarjeta").setEmoji("🖼️").setStyle(w.cardEnabled?ButtonStyle.Danger:ButtonStyle.Success),
+  new ButtonBuilder().setCustomId("welcome:cardsettings").setLabel("Diseñar tarjeta").setEmoji("🎨").setStyle(ButtonStyle.Primary),
+  new ButtonBuilder().setCustomId("welcome:cardavatar").setLabel(w.cardShowAvatar===false?"Mostrar avatar":"Ocultar avatar").setStyle(ButtonStyle.Secondary),
+  new ButtonBuilder().setCustomId("welcome:cardpreview").setLabel("Previsualizar tarjeta").setEmoji("👁️").setStyle(ButtonStyle.Success));
+ return {embeds:[e],components:[r1,r2,r3,r4,r5],ephemeral:true};
 }
 async function show(i){
  if(!i.memberPermissions.has(PermissionFlagsBits.ManageGuild))return i.reply({content:"Necesitas Administrar servidor.",ephemeral:true});
@@ -54,6 +66,66 @@ async function handleComponent(i,client,action){
   const key=i.customId.split(":")[2],msg=i.fields.getTextInputValue("message"),title=i.fields.getTextInputValue("title");
   c.set(`${key}.message`,msg);if(key==="welcome"&&title)c.set("welcome.title",title);
   await c.save();return i.reply({content:"✅ Mensaje guardado.",ephemeral:true});
+ }
+ if(action==="cardtoggle"){
+  c.welcome.cardEnabled=!c.welcome.cardEnabled;await c.save();return i.update(buildPanel(c));
+ }
+ if(action==="cardouttoggle"){
+  c.goodbye.cardEnabled=!c.goodbye.cardEnabled;await c.save();return i.update(buildPanel(c));
+ }
+ if(action==="cardoutsettings"){
+  const m=new ModalBuilder().setCustomId("welcome:savecardout").setTitle("Diseñar tarjeta de despedida");
+  m.addComponents(
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("color").setLabel("Color HEX de acento").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(7).setValue(c.goodbye.cardAccentColor||"#747F8D")),
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("background").setLabel("Fondo HTTPS (opcional)").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(500).setValue(c.goodbye.cardBackgroundUrl||"")),
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("subtitle").setLabel("Texto secundario").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(60).setValue(c.goodbye.cardSubtitle||"¡Esperamos verte pronto!")),
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("avatar").setLabel("Mostrar avatar: sí/no").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(3).setValue(c.goodbye.cardShowAvatar===false?"no":"si")));
+  return i.showModal(m);
+ }
+ if(action==="savecardout"){
+  const color=i.fields.getTextInputValue("color").trim()||"#747F8D";
+  const background=i.fields.getTextInputValue("background").trim();
+  const subtitle=i.fields.getTextInputValue("subtitle").trim()||"¡Esperamos verte pronto!";
+  const avatar=i.fields.getTextInputValue("avatar").trim().toLowerCase();
+  if(!/^#[0-9A-Fa-f]{6}$/.test(color))return i.reply({content:"❌ El color debe tener formato HEX, por ejemplo #747F8D.",ephemeral:true});
+  if(background&&!/^https:\/\/\S+$/i.test(background))return i.reply({content:"❌ El fondo debe ser una URL HTTPS válida.",ephemeral:true});
+  if(avatar&&!["si","sí","no"].includes(avatar))return i.reply({content:"❌ En avatar escribe «si» o «no».",ephemeral:true});
+  c.goodbye.cardAccentColor=color;c.goodbye.cardBackgroundUrl=background||null;c.goodbye.cardSubtitle=subtitle;c.goodbye.cardShowAvatar=avatar==="no"?false:true;await c.save();
+  return i.reply({content:"✅ Diseño de tarjeta de despedida guardado.",ephemeral:true});
+ }
+ if(action==="cardoutpreview"){
+  try{
+   const buffer=await renderGoodbyeCard(i.member,c.goodbye);
+   const file=new AttachmentBuilder(buffer,{name:"abg-goodbye-preview.png"});
+   return i.reply({content:"Vista previa de la tarjeta de despedida:",files:[file],ephemeral:true});
+  }catch(error){console.error("[GoodbyeCard] Preview:",error);return i.reply({content:"❌ No se pudo generar la tarjeta de despedida. Comprueba que @napi-rs/canvas esté instalado.",ephemeral:true});}
+ }
+ if(action==="cardavatar"){
+  c.welcome.cardShowAvatar=c.welcome.cardShowAvatar===false;await c.save();return i.update(buildPanel(c));
+ }
+ if(action==="cardsettings"){
+  const m=new ModalBuilder().setCustomId("welcome:savecard").setTitle("Diseñar tarjeta gráfica");
+  m.addComponents(
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("color").setLabel("Color HEX de acento").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(7).setValue(c.welcome.cardAccentColor||"#5865F2")),
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("background").setLabel("Fondo HTTPS (opcional)").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(500).setValue(c.welcome.cardBackgroundUrl||"")),
+   new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("subtitle").setLabel("Texto secundario").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(60).setValue(c.welcome.cardSubtitle||"¡Qué bueno tenerte aquí!")));
+  return i.showModal(m);
+ }
+ if(action==="savecard"){
+  const color=i.fields.getTextInputValue("color").trim()||"#5865F2";
+  const background=i.fields.getTextInputValue("background").trim();
+  const subtitle=i.fields.getTextInputValue("subtitle").trim()||"¡Qué bueno tenerte aquí!";
+  if(!/^#[0-9A-Fa-f]{6}$/.test(color))return i.reply({content:"❌ El color debe tener formato HEX, por ejemplo #5865F2.",ephemeral:true});
+  if(background&&!/^https:\/\/\S+$/i.test(background))return i.reply({content:"❌ El fondo debe ser una URL HTTPS válida.",ephemeral:true});
+  c.welcome.cardAccentColor=color;c.welcome.cardBackgroundUrl=background||null;c.welcome.cardSubtitle=subtitle;await c.save();
+  return i.reply({content:"✅ Diseño de tarjeta guardado.",ephemeral:true});
+ }
+ if(action==="cardpreview"){
+  try{
+   const buffer=await renderWelcomeCard(i.member,c.welcome);
+   const file=new AttachmentBuilder(buffer,{name:"abg-welcome-preview.png"});
+   return i.reply({content:"Vista previa de la tarjeta gráfica:",files:[file],ephemeral:true});
+  }catch(error){console.error("[WelcomeCard] Preview:",error);return i.reply({content:"❌ No se pudo generar la tarjeta. Comprueba que @napi-rs/canvas esté instalado.",ephemeral:true});}
  }
  if(action==="design"){
   const m=new ModalBuilder().setCustomId("welcome:savedesign").setTitle("Diseño de tarjeta de bienvenida");

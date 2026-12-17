@@ -10,7 +10,7 @@ const data=new SlashCommandBuilder().setName("cumpleanos").setDescription("Regis
  .addSubcommand(s=>s.setName("consultar").setDescription("Consulta un cumpleaños registrado")
   .addUserOption(o=>o.setName("usuario").setDescription("Miembro (por defecto, tú)")))
  .addSubcommand(s=>s.setName("eliminar").setDescription("Elimina tu cumpleaños registrado"))
- .addSubcommand(s=>s.setName("configurar").setDescription("Configura los avisos y recompensas").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+ .addSubcommand(s=>s.setName("configurar").setDescription("Configura los avisos y recompensas")
   .addBooleanOption(o=>o.setName("activo").setDescription("Activar el sistema"))
   .addChannelOption(o=>o.setName("canal").setDescription("Canal de anuncios").addChannelTypes(ChannelType.GuildText))
   .addIntegerOption(o=>o.setName("recompensa").setDescription("Monedas entregadas (0 para desactivar)").setMinValue(0).setMaxValue(1000000))
@@ -19,6 +19,9 @@ const data=new SlashCommandBuilder().setName("cumpleanos").setDescription("Regis
 
 module.exports={data,async execute(i){
  const sub=i.options.getSubcommand();
+ if((sub==="configurar"||sub==="panel")&&!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)){
+  return i.reply({content:"❌ Necesitas el permiso Administrar servidor para gestionar la configuración de cumpleaños.",ephemeral:true});
+ }
  if(sub==="registrar"){
   const day=i.options.getInteger("dia"),month=i.options.getInteger("mes");
   const valid=new Date(Date.UTC(2000,month-1,day));
