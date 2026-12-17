@@ -5,7 +5,7 @@ function registerInteractionHandler(client){client.on(Events.InteractionCreate,a
  if(i.isStringSelectMenu() && i.customId.startsWith("abgmenu:"))return handleCommandMenu(i,client);
  if(i.isStringSelectMenu() && i.customId === "hub:open"){
   const commandName=i.values[0];
-  const allowed=new Set(["modpanel","automod","welcome","autoroles","economy-panel","ticket-panel","levels-panel","suggestions-panel","automatizaciones-panel","invitaciones"]);
+  const allowed=new Set(["modpanel","automod","welcome","autoroles","economy-panel","ticket-panel","ticket-config","levels-panel","suggestions-panel","automatizaciones-panel","invitaciones"]);
   if(!allowed.has(commandName))return i.reply({content:"Panel no disponible.",flags:MessageFlags.Ephemeral});
   if(commandName==="invitaciones"){return require("../commands/community/invitaciones").executeComponent(i,"panel");}
   const command=client.commands.get(commandName);
@@ -35,6 +35,7 @@ function registerInteractionHandler(client){client.on(Events.InteractionCreate,a
   if(ns==="welcome")return require("../modules/community/welcomePanel").handleComponent(i,client,action,rest);
   if(ns==="roles")return require("../modules/community/selfRoles").handleComponent(i,client,action,rest);
   if(ns==="invite"){const cmd=require("../commands/community/invitaciones");return cmd.executeComponent(i,action);}
+  if(ns==="ticketcfg")return require("../modules/support/tickets").handleComponent(i,client);
   if(ns==="ticket")return require("../modules/support/tickets").handleComponent(i,client);
   if(ns==="achievements")return require("../commands/community/logros").handleComponent(i);
   if(ns==="profile")return require("../commands/community/perfil").handleComponent(i);

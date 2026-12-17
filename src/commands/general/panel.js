@@ -9,7 +9,7 @@ const PANELS = [
   { label: 'Bienvenida y despedida', value: 'welcome', description: 'Canales, mensajes y tarjetas', emoji: '👋' },
   { label: 'Autoroles', value: 'autoroles', description: 'Roles automáticos y autoasignables', emoji: '🎭' },
   { label: 'Economía', value: 'economy-panel', description: 'Monedas, recompensas, tienda e inventario', emoji: '💰' },
-  { label: 'Tickets', value: 'ticket-panel', description: 'Publicar el acceso al centro de soporte', emoji: '🎫' },
+  { label: 'Tickets', value: 'ticket-config', description: 'Configurar diseño, canales, roles y publicación', emoji: '🎫' },
   { label: 'Niveles y experiencia', value: 'levels-panel', description: 'Activar XP, configurar avisos y canal', emoji: '⭐' },
   { label: 'Sugerencias', value: 'suggestions-panel', description: 'Canal público, revisión y propuestas recientes', emoji: '💡' },
   { label: 'Automatizaciones', value: 'automatizaciones-panel', description: 'Crear y administrar respuestas automáticas', emoji: '⚙️' },

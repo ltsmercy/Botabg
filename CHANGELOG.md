@@ -38,3 +38,6 @@
 
 ## v1.4.16
 - Panel interactivo de automatizaciones para crear y administrar reglas con modales, botones y menús.
+
+## v1.4.19
+- `/help` ahora incorpora el banner gráfico original de ABG en portada, categorías, resultados y fichas de comandos, adjuntado directamente a Discord.

@@ -1,8 +1,15 @@
+const path=require('node:path');
 const {
   EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder,
   ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder,
-  TextInputStyle, MessageFlags
+  TextInputStyle, MessageFlags, AttachmentBuilder
 }=require('discord.js');
+
+const BANNER_PATH=path.resolve(__dirname,'../../../assets/abg-help-banner.png');
+const BANNER_NAME='abg-help-banner.png';
+function bannerFile(){return new AttachmentBuilder(BANNER_PATH,{name:BANNER_NAME});}
+function branded(payload){return {...payload,files:[bannerFile()]};}
+function applyBanner(embed){embed.setImage(`attachment://${BANNER_NAME}`);return embed;}
 
 const CATEGORIES=[
  {name:'general',label:'General',description:'Información, estado y ayuda de ABG',emoji:'✨',color:0x5865F2},
@@ -41,7 +48,8 @@ function buildHome(client){
   .addFields(CATEGORIES.map(c=>({name:`${c.emoji} ${c.label}  ·  ${grouped.get(c.name).length}`,value:c.description,inline:true})))
   .addFields({name:'📚 Biblioteca completa',value:`**${all.length} comandos cargados** en esta versión. Cada ficha muestra su descripción, opciones y sintaxis.`})
   .setFooter({text:'ABG • Centro de ayuda interactivo'}).setTimestamp();
- return {embeds:[embed],components:homeRows()};
+ applyBanner(embed);
+ return branded({embeds:[embed],components:homeRows()});
 }
 function homeRows(){
  const menu=new StringSelectMenuBuilder().setCustomId('help:category').setPlaceholder('📚 Selecciona una categoría')
@@ -74,7 +82,8 @@ function buildCategory(client,category,page=0){
   .setTitle(`${meta.emoji} ${meta.label}`).setDescription(`${meta.description}\n\n**${commands.length} comandos** · Página **${page+1}/${totalPages}**\nSelecciona un comando en el menú inferior para consultar su ficha completa.`)
   .addFields(current.map(cmd=>({name:`/${cmd.data.name}`,value:clip(cmd.data.description||'Sin descripción disponible',1024),inline:false})))
   .setFooter({text:`ABG • ${commands.length} comandos en esta categoría`}).setTimestamp();
- return {embeds:[embed],components:categoryRows(client,category,page,totalPages,commands)};
+ applyBanner(embed);
+ return branded({embeds:[embed],components:categoryRows(client,category,page,totalPages,commands)});
 }
 function buildCommandDetail(client,name){
  const cmd=client.commands.get(name);if(!cmd)return {content:'❌ No encontré ese comando. Actualiza la ayuda e inténtalo nuevamente.',flags:MessageFlags.Ephemeral};
@@ -87,8 +96,9 @@ function buildCommandDetail(client,name){
  const embed=new EmbedBuilder().setColor(category?.color||0x5865F2).setAuthor({name:'ABG • FICHA DEL COMANDO',iconURL:client.user?.displayAvatarURL()})
   .setTitle(`📘 /${data.name}`).setDescription(data.description||'Sin descripción disponible.')
   .addFields(fields).setFooter({text:`Categoría: ${category?.label||'Utilidades'} • ABG Help`}).setTimestamp();
+ applyBanner(embed);
  const back=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`help:back:${getCategory(cmd)}`).setLabel('Volver a la categoría').setEmoji('↩️').setStyle(ButtonStyle.Primary),new ButtonBuilder().setCustomId('help:home').setLabel('Inicio').setEmoji('🏠').setStyle(ButtonStyle.Secondary));
- return {embeds:[embed],components:[back]};
+ return branded({embeds:[embed],components:[back]});
 }
 function buildHelpPayload(client,category='home',page=0){return category==='home'?buildHome(client):buildCategory(client,category,page);}
 async function handleHelpComponent(i,client){
@@ -99,7 +109,7 @@ async function handleHelpComponent(i,client){
   if(!matches.length)return i.reply({content:`No encontré comandos relacionados con **${term}**. Prueba con otra palabra.`,flags:MessageFlags.Ephemeral});
   const embed=new EmbedBuilder().setColor(0x5865F2).setTitle(`🔎 Resultados para “${term}”`).setDescription(matches.map(c=>`**/${c.data.name}**\n${c.data.description||'Sin descripción'}`).join('\n\n')).setFooter({text:`${matches.length} resultado(s) • Selecciona un comando en el menú`});
   const menu=new StringSelectMenuBuilder().setCustomId('help:search-result').setPlaceholder('📖 Abrir ficha del comando').addOptions(matches.map(c=>({label:`/${c.data.name}`.slice(0,100),value:c.data.name,description:clip(c.data.description||'Ver detalles',100)})));
-  return i.reply({embeds:[embed],components:[new ActionRowBuilder().addComponents(menu)],flags:MessageFlags.Ephemeral});
+  return i.reply(branded({embeds:[embed],components:[new ActionRowBuilder().addComponents(menu)],flags:MessageFlags.Ephemeral}));
  }
  if(i.isButton()&&p[1]==='search'){
   const modal=new ModalBuilder().setCustomId('help:search-submit').setTitle('Buscar en la ayuda ABG');
