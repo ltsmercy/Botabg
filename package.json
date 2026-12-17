@@ -1,6 +1,6 @@
 {
   "name": "abg-discord-bot",
-  "version": "1.4.24",
+  "version": "1.4.25",
   "description": "ABG modular Discord bot",
   "main": "src/index.js",
   "type": "commonjs",

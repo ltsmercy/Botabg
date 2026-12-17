@@ -7,17 +7,18 @@ function colorOf(value){return HEX.test(value||"")?parseInt(value.slice(1),16):B
 function ticketEmbed(title,description,color=BRAND){return new EmbedBuilder().setColor(color).setTitle(title).setDescription(description).setFooter({text:"ABG • Centro de soporte"}).setTimestamp();}
 function ephemeralEmbed(title,description,color=BRAND){return {embeds:[ticketEmbed(title,description,color)],flags:MessageFlags.Ephemeral};}
 function canManage(i){return i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)||i.memberPermissions?.has(PermissionFlagsBits.Administrator);}
-function settingsEmbed(c){const t=c.tickets||{};return new EmbedBuilder().setColor(colorOf(t.panelColor)).setTitle("🎛️ ABG · Centro de soporte").setDescription("Configura tu sistema de atención, personaliza su apariencia y administra los tickets desde Discord.").setImage("attachment://abg-support-banner.png").addFields(
-{name:"Estado",value:t.enabled?"🟢 Activado":"🔴 Desactivado",inline:true},
-{name:"Categoría",value:t.categoryId?`<#${t.categoryId}>`:"Sin configurar",inline:true},
-{name:"Canal de registros",value:t.logChannelId?`<#${t.logChannelId}>`:"Sin configurar",inline:true},
-{name:"Canal del panel",value:t.panelChannelId?`<#${t.panelChannelId}>`:"Publicar en el canal actual",inline:true},
-{name:"Roles de soporte",value:t.supportRoleIds?.length?t.supportRoleIds.map(x=>`<@&${x}>`).join(" "):"Sin roles asignados",inline:false},
-{name:"Límite por usuario",value:String(t.maxOpenPerUser||1),inline:true},
-{name:"Diseño del panel",value:`**${t.panelTitle||"🎫 Centro de soporte ABG"}**\n${t.panelDescription||"Descripción pendiente"}`.slice(0,1024),inline:false},
-{name:"Botón",value:`${t.buttonEmoji||"🎟️"} ${t.buttonLabel||"Abrir ticket"}`,inline:true}
-).setFooter({text:"ABG • Configuración interactiva de tickets"});}
-function settingsPayload(c){return {embeds:[settingsEmbed(c)],files:[new AttachmentBuilder(path.resolve(__dirname,"../../../assets/abg-support-banner.png"),{name:"abg-support-banner.png"})]};}
+function settingsEmbed(c){const t=c.tickets||{};return new EmbedBuilder().setColor(colorOf(t.panelColor)).setTitle("⚙️ ABG · Configuración de tickets").setDescription("**CENTRO DE CONFIGURACIÓN**\nPersonaliza el sistema de soporte, administra el equipo y prepara el panel público. Usa los selectores y el menú inferior para modificar cada apartado.").setImage("attachment://abg-ticket-config-banner.png").addFields(
+{name:"🟢 Estado del sistema",value:t.enabled?"**ACTIVADO** · Recibiendo solicitudes":"**DESACTIVADO** · No acepta solicitudes",inline:true},
+{name:"📁 Categoría",value:t.categoryId?`<#${t.categoryId}>`:"⚠️ Pendiente",inline:true},
+{name:"📋 Registros",value:t.logChannelId?`<#${t.logChannelId}>`:"No configurado",inline:true},
+{name:"📢 Canal del panel",value:t.panelChannelId?`<#${t.panelChannelId}>`:"Se usará el canal actual",inline:true},
+{name:"🛡️ Equipo de soporte",value:t.supportRoleIds?.length?t.supportRoleIds.map(x=>`<@&${x}>`).join(" · "):"Aún no hay roles asignados",inline:true},
+{name:"🔢 Límite por usuario",value:`**${t.maxOpenPerUser||1}** ticket(s) abierto(s)`,inline:true},
+{name:"🎨 Apariencia del panel público",value:`**${t.panelTitle||"🎫 Centro de soporte ABG"}**\n${t.panelDescription||"¿Necesitas ayuda? Abre un ticket privado."}`.slice(0,1024),inline:false},
+{name:"🔘 Botón de apertura",value:`${t.buttonEmoji||"🎟️"} **${t.buttonLabel||"Abrir ticket"}**`,inline:true},
+{name:"🧭 Cómo configurarlo",value:"1. Selecciona categoría, registros y canal.\n2. Asigna los roles de soporte.\n3. Abre **Más opciones** para editar el diseño, ver la vista previa y publicar.",inline:false}
+).setFooter({text:"ABG • Configuración visual e interactiva · Los cambios se guardan por servidor"}).setTimestamp();}
+function settingsPayload(c){return {embeds:[settingsEmbed(c)],files:[new AttachmentBuilder(path.resolve(__dirname,"../../../assets/abg-ticket-config-banner.png"),{name:"abg-ticket-config-banner.png"})]};}
 async function showSettings(i){if(!canManage(i))return i.reply(ephemeralEmbed("⛔ Acceso denegado","Necesitas el permiso **Gestionar servidor** para configurar los tickets.",0xED4245));const c=await cfg(i.guild.id);const rows=[
 new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("ticketcfg:category").setPlaceholder("Seleccionar categoría de tickets").setChannelTypes(ChannelType.GuildCategory)),
 new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("ticketcfg:logs").setPlaceholder("Seleccionar canal de registros").setChannelTypes(ChannelType.GuildText)),
@@ -62,9 +63,9 @@ async function showPanelManager(i){
  {name:"Categoría",value:t.categoryId?`<#${t.categoryId}>`:"⚠️ Sin configurar",inline:true},
  {name:"Vista del panel",value:`**${t.panelTitle||"🎫 Centro de soporte ABG"}**\n${t.panelDescription||"¿Necesitas ayuda? Abre un ticket privado."}`.slice(0,1024),inline:false},
  {name:"Personalización",value:`Color: \`${t.panelColor||"#5865F2"}\` · Botón: ${t.buttonEmoji||"🎟️"} ${t.buttonLabel||"Abrir ticket"}`,inline:false}
- ).setImage("attachment://abg-support-banner.png").setFooter({text:"ABG • Publicación interactiva de tickets"}).setTimestamp();
+ ).setImage("attachment://abg-ticket-config-banner.png").setFooter({text:"ABG • Publicación interactiva de tickets"}).setTimestamp();
  const rows=[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("ticketcfg:manager-preview").setLabel("Vista previa").setEmoji("👁️").setStyle(ButtonStyle.Secondary),new ButtonBuilder().setCustomId("ticketcfg:manager-publish").setLabel("Publicar / actualizar").setEmoji("📢").setStyle(ButtonStyle.Success),new ButtonBuilder().setCustomId("ticketcfg:manager-config").setLabel("Configurar diseño").setEmoji("🎨").setStyle(ButtonStyle.Primary)),new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("ticketcfg:panel-channel").setPlaceholder("Elegir canal donde publicar").setChannelTypes(ChannelType.GuildText))];
- const payload={embeds:[embed],files:[new AttachmentBuilder(path.resolve(__dirname,"../../../assets/abg-support-banner.png"),{name:"abg-support-banner.png"})],components:rows,flags:MessageFlags.Ephemeral};
+ const payload={embeds:[embed],files:[new AttachmentBuilder(path.resolve(__dirname,"../../../assets/abg-ticket-config-banner.png"),{name:"abg-ticket-config-banner.png"})],components:rows,flags:MessageFlags.Ephemeral};
  if(i.deferred||i.replied)return i.editReply(payload);return i.reply(payload);
 }
 
