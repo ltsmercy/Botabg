@@ -47,6 +47,6 @@ async function processGuild(client,guild){
 }
 function registerBirthdays(client){
  const run=async()=>{for(const guild of client.guilds.cache.values()){try{await processGuild(client,guild);}catch(e){console.error(`[Birthdays] ${guild.id}:`,e);}}};
- client.once("ready",()=>{run();setInterval(run,60*60*1000);});
+ client.once("clientReady",()=>{run();setInterval(run,60*60*1000);});
 }
 module.exports={registerBirthdays};

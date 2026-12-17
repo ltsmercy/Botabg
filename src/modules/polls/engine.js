@@ -50,6 +50,6 @@ async function close(client,p){
 }
 function registerPolls(client){
  let busy=false;const tick=async()=>{if(busy)return;busy=true;try{const due=await Poll.find({status:"active",endsAt:{$ne:null,$lte:new Date()}}).limit(50);for(const p of due)await close(client,p);}catch(e){console.error("[Polls]",e);}finally{busy=false;}};
- client.once("ready",()=>{tick();setInterval(tick,15000);});
+ client.once("clientReady",()=>{tick();setInterval(tick,15000);});
 }
 module.exports={makeEmbed,makeRows,refresh,vote,showResults,close,registerPolls};

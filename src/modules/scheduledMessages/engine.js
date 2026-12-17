@@ -47,7 +47,7 @@ function registerScheduledMessages(client){
   const due=await ScheduledMessage.find({status:"active",nextRunAt:{$lte:new Date()}}).sort({nextRunAt:1}).limit(50);
   for(const m of due)await deliver(client,m);
  }catch(e){console.error("[ScheduledMessages]",e);}finally{busy=false;}};
- client.once("ready",()=>{tick();setInterval(tick,15000);});
+ client.once("clientReady",()=>{tick();setInterval(tick,15000);});
 }
 async function handleComponent(i,action,id){
  const m=await ScheduledMessage.findById(id);

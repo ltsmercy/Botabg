@@ -37,7 +37,7 @@ function registerReminders(client){
   const due=await Reminder.find({status:"active",dueAt:{$lte:new Date()}}).sort({dueAt:1}).limit(50);
   for(const r of due)await deliver(client,r);
  }catch(e){console.error("[Reminders]",e);}finally{busy=false;}};
- client.once("ready",()=>{tick();setInterval(tick,15000);});
+ client.once("clientReady",()=>{tick();setInterval(tick,15000);});
 }
 async function handleComponent(i,action,id){
  const r=await Reminder.findById(id);

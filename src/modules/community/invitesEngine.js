@@ -65,7 +65,7 @@ async function handleJoin(member){
  }
 }
 function registerInvites(client){
- client.once("ready",async()=>{
+ client.once("clientReady",async()=>{
   for(const guild of client.guilds.cache.values())await fetchSnapshot(guild);
  });
  client.on("inviteCreate",refreshOne);

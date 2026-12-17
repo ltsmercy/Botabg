@@ -194,3 +194,13 @@ Los datos se consultan desde los mismos modelos MongoDB usados por niveles, econ
 - Variables disponibles en las respuestas: `{user}`, `{username}`, `{server}`, `{channel}` y `{memberCount}`.
 - Para publicar un embed, comienza la respuesta con `embed:`. Las menciones no se ejecutan automáticamente.
 - El sistema responde a un máximo de una regla por mensaje y respeta el enfriamiento por usuario.
+
+## Herramientas de información (v1.3.7)
+- `/userinfo [usuario]` — información del usuario y sus roles.
+- `/serverinfo` — resumen del servidor.
+- `/avatar [usuario]` — avatar en alta resolución.
+- `/botinfo` — estadísticas e información de ABG.
+
+
+## Homedroid (importante)
+Configura el servicio permanente del bot para ejecutar `npm start`. El comando `npm run deploy` registra los comandos Slash y debe ejecutarse una sola vez después de actualizar el código; no debe quedar como proceso permanente. ABG expone `/health` en el puerto indicado por `PORT` (0.0.0.0) para el chequeo del despliegue.

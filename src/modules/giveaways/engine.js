@@ -27,7 +27,7 @@ async function finish(client,g){
 function registerGiveaways(client){
  let running=false;
  const tick=async()=>{if(running)return;running=true;try{const due=await Giveaway.find({status:"active",endsAt:{$lte:new Date()}}).limit(50);for(const g of due)await finish(client,g);}catch(e){console.error("[Giveaways]",e);}finally{running=false;}};
- client.once("ready",()=>{tick();setInterval(tick,TICK_MS);});
+ client.once("clientReady",()=>{tick();setInterval(tick,TICK_MS);});
 }
 async function joinGiveaway(i,messageId){
  const g=await Giveaway.findOne({messageId});
