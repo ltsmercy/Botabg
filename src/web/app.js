@@ -75,6 +75,7 @@ function createApp(client) {
   }
 
   app.get("/", async (req, res) => {
+    if (["es", "en", "it"].includes(String(req.query.lang || ""))) req.session.language = String(req.query.lang);
     const redirectUri = getAllowedRedirectUri(req);
     if (!redirectUri) {
       return res.status(400).send("Esta dirección local no está autorizada para OAuth2. Añádela a DISCORD_CALLBACK_URLS y a Redirects en Discord Developer Portal.");
