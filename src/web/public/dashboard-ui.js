@@ -44,6 +44,15 @@
     settingsArea.hidden = false;
     [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = true; });
   }
+  document.querySelector('[data-page-home]')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (settingsArea) settingsArea.hidden = true;
+    [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = false; });
+    history.replaceState(null, '', '#overview');
+    setMobileOpen(false);
+    document.querySelector('.main')?.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
   document.querySelector('.brand-lockup')?.addEventListener('click', () => {
     if (settingsArea) settingsArea.hidden = true;
     [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = false; });

@@ -23,3 +23,6 @@
 
 [hidden]{display:none!important}
 .settings-area{width:100%;}
+
+/* Alpha Beta Games primary navigation */
+.sidebar-section-divider{height:1px;background:var(--line);margin:15px 4px 5px}.sidebar .side-link.active{color:#fff;background:linear-gradient(100deg,rgba(16,210,236,.17),rgba(145,83,255,.19));border:1px solid rgba(66,211,255,.28);box-shadow:inset 3px 0 0 var(--cyan),0 0 18px rgba(25,230,242,.06)}.sidebar .side-link[href="/dashboard"] .side-icon{color:#9e8cff}.sidebar .future-link{user-select:none}
