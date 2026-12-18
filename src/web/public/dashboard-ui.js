@@ -12,6 +12,8 @@
   const statsArea = document.querySelector('.server-overview');
   const statsGrid = document.querySelector('.stats-grid');
   const serverMeta = document.querySelector('.server-meta');
+  const settingsIndicator = document.querySelector('[data-settings-indicator]');
+  const setSettingsActive = (active) => settingsIndicator?.classList.toggle('is-active', active);
 
   const setAccountOpen = (open) => {
     if (!accountDropdown || !accountTrigger) return;
@@ -36,17 +38,20 @@
     event.preventDefault();
     setAccountOpen(false);
     if (settingsArea) settingsArea.hidden = false;
+    setSettingsActive(true);
     [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = true; });
     document.querySelector('.main')?.scrollTo({ top: 0, behavior: 'smooth' });
     history.replaceState(null, '', '#settings');
   });
   if (location.hash === '#settings' && settingsArea) {
     settingsArea.hidden = false;
+    setSettingsActive(true);
     [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = true; });
   }
   document.querySelector('[data-page-home]')?.addEventListener('click', (event) => {
     event.preventDefault();
     if (settingsArea) settingsArea.hidden = true;
+    setSettingsActive(false);
     [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = false; });
     history.replaceState(null, '', '#overview');
     setMobileOpen(false);
@@ -55,6 +60,7 @@
 
   document.querySelector('.brand-lockup')?.addEventListener('click', () => {
     if (settingsArea) settingsArea.hidden = true;
+    setSettingsActive(false);
     [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = false; });
   });
 
@@ -73,14 +79,20 @@
   const updateCollapseButton = () => {
     if (!sidebarCollapse) return;
     const collapsed = body.classList.contains('sidebar-collapsed');
-    sidebarCollapse.textContent = collapsed ? '›' : '‹';
-    sidebarCollapse.setAttribute('aria-label', collapsed ? 'Expandir menú' : 'Contraer menú');
-    sidebarCollapse.title = collapsed ? 'Expandir menú' : 'Contraer menú';
+    const mobile = window.matchMedia('(max-width: 850px)').matches;
+    sidebarCollapse.textContent = mobile ? '×' : (collapsed ? '›' : '‹');
+    sidebarCollapse.setAttribute('aria-label', mobile ? 'Cerrar navegación' : (collapsed ? 'Expandir menú' : 'Contraer menú'));
+    sidebarCollapse.title = mobile ? 'Cerrar navegación' : (collapsed ? 'Expandir menú' : 'Contraer menú');
   };
   sidebarCollapse?.addEventListener('click', () => {
+    if (window.matchMedia('(max-width: 850px)').matches) {
+      setMobileOpen(false);
+      return;
+    }
     body.classList.toggle('sidebar-collapsed');
     localStorage.setItem('abg-sidebar-collapsed', String(body.classList.contains('sidebar-collapsed')));
     updateCollapseButton();
   });
   updateCollapseButton();
+  window.addEventListener('resize', updateCollapseButton);
 })();
