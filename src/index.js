@@ -28,7 +28,7 @@ async function main() {
       }).catch((error) => console.error("[Commands] Error en /panel:", error));
     }
   });
-  client.once("ready", () => console.log(`[Discord] Conectado como ${client.user.tag}`));
+  client.once("clientReady", () => console.log(`[Discord] Conectado como ${client.user.tag}`));
   await client.login(process.env.DISCORD_TOKEN);
 
   const app = createApp(client);
