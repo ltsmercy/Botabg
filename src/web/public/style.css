@@ -152,3 +152,17 @@ button,.button,.server,.layout,.sidebar,.account-trigger,.account-chevron{transi
 button:hover,.button:hover,.server:hover{transform:none!important}
 @media(max-width:850px){.layout{contain:layout style}.sidebar{overscroll-behavior-x:contain}}
 @media(prefers-reduced-motion:reduce){body:after{display:none!important}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ABG account menu refinement: prevent flex children from collapsing into narrow columns. */
+.topbar .account-dropdown{width:286px!important;min-width:286px!important;max-width:min(286px,calc(100vw - 24px))!important;padding:12px!important;border:1px solid rgba(45,211,238,.34)!important;border-radius:16px!important;background:#0b1022!important;box-shadow:0 18px 48px rgba(0,0,0,.58),0 0 0 1px rgba(127,85,255,.10)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important}
+.account-dropdown-head{padding:9px 10px 12px!important;margin:0 0 7px!important}
+.account-dropdown-head strong{line-height:1.35;overflow-wrap:anywhere}
+.account-dropdown-link,.account-dropdown form .logout-link{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;width:100%!important;min-width:0!important;min-height:58px!important;padding:10px 11px!important;text-align:left!important}
+.account-dropdown .account-item-icon{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;flex:0 0 38px!important}
+.account-dropdown-link>span:last-child,.account-dropdown form .logout-link>span:last-child{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;width:auto!important;min-width:0!important;max-width:none!important;gap:3px!important;white-space:normal!important}
+.account-dropdown-link strong,.account-dropdown form .logout-link strong{display:block;width:auto!important;line-height:1.35;white-space:normal}
+.account-dropdown-link small,.account-dropdown form .logout-link small{display:block;width:auto!important;line-height:1.35;white-space:normal}
+.account-dropdown form{margin-top:7px!important;padding-top:7px!important}
+.sidebar-footer-gear{color:#42f3ff!important;opacity:1!important;text-shadow:0 0 6px rgba(32,230,255,.95),0 0 14px rgba(32,230,255,.72),0 0 24px rgba(139,77,255,.48)!important;filter:drop-shadow(0 0 5px rgba(25,230,242,.8))!important;background:rgba(25,230,242,.07);border:1px solid rgba(25,230,242,.18)}
+.sidebar-footer-gear.is-active{color:#8ffaff!important;text-shadow:0 0 8px #20e6ff,0 0 18px #20e6ff,0 0 30px #a34dff!important;filter:drop-shadow(0 0 8px rgba(25,230,242,.95))!important;animation:none!important}
+@media(max-width:560px){.topbar .account-dropdown{width:min(286px,calc(100vw - 24px))!important;min-width:0!important;max-width:calc(100vw - 24px)!important}}
