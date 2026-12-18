@@ -176,3 +176,11 @@ No es necesario volver a desplegar los comandos para esta actualización, salvo 
 - No se agregan módulos nuevos.
 
 La versión del bot permanece en 1.0.0. Conserva tu `.env` al actualizar.
+
+
+## Navegación 1.0.0
+
+- La página general muestra únicamente la selección de servidores; no muestra Sistema principal ni Configuración.
+- Al entrar a un servidor, la página inicial muestra estadísticas: miembros, canales de texto, canales de voz, categorías y roles.
+- El Sistema principal y el menú de Configuración aparecen dentro del contexto del servidor seleccionado.
+- La configuración sigue siendo independiente por servidor.

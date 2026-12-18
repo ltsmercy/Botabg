@@ -152,6 +152,16 @@ function createApp(client) {
       );
       const channels = await botGuild.channels.fetch();
       const roles = await botGuild.roles.fetch();
+      const channelList = [...channels.values()].filter(c => c && c.guild);
+      const serverStats = {
+        members: botGuild.memberCount ?? guild.approximate_member_count ?? 0,
+        channels: channelList.length,
+        textChannels: channelList.filter(c => c.isTextBased() && !c.isVoiceBased()).length,
+        voiceChannels: channelList.filter(c => c.isVoiceBased()).length,
+        categories: channelList.filter(c => c.type === 4).length,
+        roles: [...roles.values()].filter(r => r && r.id !== guild.id).length,
+        createdAt: botGuild.createdAt
+      };
       const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
       const eventFilter = String(req.query.event || "").slice(0, 64);
       const search = String(req.query.q || "").trim().slice(0, 100);
@@ -170,10 +180,10 @@ function createApp(client) {
       const eventTypes = await LogEntry.distinct("event", { guildId: guild.id });
       const language = config.language || "es";
       res.render("guild", {
-        user: req.session.user, guild, config, logs,
+        user: req.session.user, guild, config, logs, serverStats,
         logPage: page, logPages: Math.max(1, Math.ceil(totalLogs / pageSize)), totalLogs, eventTypes, eventFilter, search,
         isAdmin: access.isAdmin, isModerator: access.isModerator, saved: req.query.saved === "1",
-        channels: [...channels.values()].filter(c => c && c.isTextBased() && c.guild),
+        channels: channelList.filter(c => c.isTextBased()),
         roles: [...roles.values()].filter(r => r && !r.managed && r.id !== guild.id),
         language, tr: key => t(language, key)
       });
