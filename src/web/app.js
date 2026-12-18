@@ -53,8 +53,10 @@ function createApp(client) {
   };
   const asArray = (value) => value == null ? [] : Array.isArray(value) ? value : [value];
 
-  async function getManageableGuilds(req) {
-    return (await discordApi("/users/@me/guilds", req.session.user.accessToken)).filter(canManage);
+  async function getUserGuilds(req) {
+    // Discord OAuth2 guild list includes every server the signed-in user belongs to.
+    // Authorization is evaluated per guild below, including configured role access.
+    return discordApi("/users/@me/guilds", req.session.user.accessToken);
   }
 
   // Server-side authorization: never trust role selections submitted by the browser.
@@ -97,10 +99,10 @@ function createApp(client) {
     const auth = discordAuthUrl(redirectUri);
     try {
       await OAuthState.create({ state: auth.state, redirectUri });
-      console.log("[OAuth2 v0.2.0] Estado creado y guardado en MongoDB.");
+      console.log("[OAuth2] Estado creado y guardado en MongoDB.");
       res.render("index", { user: req.session.user, loginUrl: auth.url });
     } catch (error) {
-      console.error("[OAuth2 v0.2.0] No se pudo guardar el estado:", error);
+      console.error("[OAuth2] No se pudo guardar el estado:", error);
       res.status(503).send("No se pudo iniciar OAuth2 porque MongoDB no guardó el estado. Revisa la conexión y vuelve a intentarlo.");
     }
   });
@@ -109,14 +111,14 @@ function createApp(client) {
     try {
       const state = String(req.query.state || "");
       if (!req.query.code || !state) {
-        console.warn("[OAuth2 v0.2.0] Callback sin code o state.", {
+        console.warn("[OAuth2] Callback sin code o state.", {
           hasCode: Boolean(req.query.code), hasState: Boolean(state), host: req.get("host")
         });
         return res.status(400).send("La respuesta de Discord no contiene los datos necesarios. Vuelve a iniciar sesión.");
       }
       const pending = await OAuthState.findOneAndDelete({ state }).lean();
       if (!pending) {
-        console.warn("[OAuth2 v0.2.0] Estado no encontrado, expirado o ya utilizado en MongoDB.", {
+        console.warn("[OAuth2] Estado no encontrado, expirado o ya utilizado en MongoDB.", {
           hasCode: true, hasState: true, host: req.get("host")
         });
         return res.status(400).send("La solicitud OAuth2 expiró o ya fue utilizada. Vuelve al dashboard e inicia sesión nuevamente.");
@@ -139,21 +141,25 @@ function createApp(client) {
 
   app.get("/dashboard", requireAuth, async (req, res, next) => {
     try {
-      const guilds = await getManageableGuilds(req);
+      const guilds = await getUserGuilds(req);
       const enrichedGuilds = await Promise.all(guilds.map(async guild => {
         const botGuild = await client.guilds.fetch(guild.id).catch(() => null);
-        return { ...guild, botPresent: Boolean(botGuild), inviteUrl: makeBotInvite(guild.id) };
+        if (!botGuild) {
+          return canManage(guild) ? { ...guild, botPresent: false, inviteUrl: makeBotInvite(guild.id) } : null;
+        }
+        const access = await getGuildAccess(guild, req.session.user.id);
+        return access.isModerator ? { ...guild, botPresent: true, isAdmin: access.isAdmin, inviteUrl: makeBotInvite(guild.id) } : null;
       }));
       const language = req.session.language || "es";
-      res.render("dashboard", { user: req.session.user, guilds: enrichedGuilds, language, tr: key => t(language, key) });
+      res.render("dashboard", { user: req.session.user, guilds: enrichedGuilds.filter(Boolean), language, tr: key => t(language, key) });
     } catch (error) { next(error); }
   });
 
   app.get("/dashboard/:guildId", requireAuth, async (req, res, next) => {
     try {
-      const guilds = await getManageableGuilds(req);
+      const guilds = await getUserGuilds(req);
       const guild = guilds.find(item => item.id === req.params.guildId);
-      if (!guild) return res.status(403).send("No tienes permisos para administrar este servidor.");
+      if (!guild) return res.status(403).send("No perteneces a este servidor o no tienes acceso.");
       const access = await getGuildAccess(guild, req.session.user.id);
       const botGuild = access.botGuild;
       if (!botGuild) return res.status(409).send("Primero debes invitar el bot a este servidor. Vuelve al panel y utiliza el enlace de invitación.");
@@ -167,6 +173,7 @@ function createApp(client) {
       const language = config.language || "es";
       res.render("guild", {
         user: req.session.user, guild, config, logs,
+        isAdmin: access.isAdmin, isModerator: access.isModerator,
         channels: [...channels.values()].filter(c => c && c.isTextBased() && c.guild),
         roles: [...roles.values()].filter(r => r && !r.managed && r.id !== guild.id),
         language, tr: key => t(language, key)
@@ -176,9 +183,9 @@ function createApp(client) {
 
   app.post("/dashboard/:guildId/settings", requireAuth, async (req, res, next) => {
     try {
-      const guilds = await getManageableGuilds(req);
+      const guilds = await getUserGuilds(req);
       const guild = guilds.find(item => item.id === req.params.guildId);
-      if (!guild) return res.status(403).send("No tienes permisos para modificar este servidor.");
+      if (!guild) return res.status(403).send("No perteneces a este servidor o no tienes acceso.");
       const access = await getGuildAccess(guild, req.session.user.id);
       const botGuild = access.botGuild;
       if (!botGuild) return res.status(409).send("El bot no está en este servidor.");
@@ -213,7 +220,7 @@ function createApp(client) {
         updatedBy: req.session.user.id
       }, { upsert: true, new: true, runValidators: true });
       await writeAudit(guild.id, req.session.user.id, "dashboard_settings_updated",
-        `Configuración actualizada por ${req.session.user.username}. Roles administradores: ${adminRoleIds.length}; roles moderadores: ${moderatorRoleIds.length}.`);
+        `Configuración actualizada por ${req.session.user.username}. Idioma: ${language}; canal de logs: ${logChannelId || "desactivado"}; roles administradores: ${adminRoleIds.length}; roles moderadores: ${moderatorRoleIds.length}; otros roles: ${cleanRoleIds(req.body.roleIds).length}; canales: ${cleanChannelIds(req.body.channelIds).length}.`);
       res.redirect(`/dashboard/${guild.id}?saved=1`);
     } catch (error) { next(error); }
   });

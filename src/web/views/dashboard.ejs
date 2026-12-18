@@ -4,5 +4,5 @@
 <main class="wrap"><h1><%= tr("dashboard") %></h1><p><%= tr("selectServer") %></p><section class="cards">
 <% if (!guilds.length) { %><p><%= tr("noServers") %></p><% } %>
 <% guilds.forEach(g => { %><article class="server"><div class="server-icon"><%= g.name.slice(0,1).toUpperCase() %></div><strong><%= g.name %></strong>
-<% if (g.botPresent) { %><small class="success">Bot instalado · Configuración disponible</small><a class="button" href="/dashboard/<%= g.id %>">Abrir configuración →</a><% } else { %><small>El bot todavía no está en este servidor.</small><a class="button" href="<%= g.inviteUrl %>" target="_blank" rel="noopener noreferrer">Invitar bot →</a><% } %></article><% }) %>
+<% if (g.botPresent) { %><small class="success">Bot instalado · <%= g.isAdmin ? "Administrador" : "Moderador (solo lectura)" %></small><a class="button" href="/dashboard/<%= g.id %>">Abrir configuración →</a><% } else { %><small>El bot todavía no está en este servidor.</small><a class="button" href="<%= g.inviteUrl %>" target="_blank" rel="noopener noreferrer">Invitar bot →</a><% } %></article><% }) %>
 </section></main></body></html>
