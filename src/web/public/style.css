@@ -166,3 +166,33 @@ button:hover,.button:hover,.server:hover{transform:none!important}
 .sidebar-footer-gear{color:#42f3ff!important;opacity:1!important;text-shadow:0 0 6px rgba(32,230,255,.95),0 0 14px rgba(32,230,255,.72),0 0 24px rgba(139,77,255,.48)!important;filter:drop-shadow(0 0 5px rgba(25,230,242,.8))!important;background:rgba(25,230,242,.07);border:1px solid rgba(25,230,242,.18)}
 .sidebar-footer-gear.is-active{color:#8ffaff!important;text-shadow:0 0 8px #20e6ff,0 0 18px #20e6ff,0 0 30px #a34dff!important;filter:drop-shadow(0 0 8px rgba(25,230,242,.95))!important;animation:none!important}
 @media(max-width:560px){.topbar .account-dropdown{width:min(286px,calc(100vw - 24px))!important;min-width:0!important;max-width:calc(100vw - 24px)!important}}
+
+
+/* Sidebar-only settings indicator: decorative, non-interactive, animated only while settings are active. */
+.sidebar-bottom .sidebar-footer-gear {
+  pointer-events: none !important;
+  cursor: default !important;
+  margin-left: 8px !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  height: 30px !important;
+  color: #8790b9 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  opacity: .72 !important;
+  filter: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+}
+.sidebar-bottom .sidebar-footer-gear.is-active {
+  color: #70f7ff !important;
+  opacity: 1 !important;
+  background: rgba(25,230,242,.08) !important;
+  border-color: rgba(25,230,242,.30) !important;
+  text-shadow: 0 0 6px #20e6ff, 0 0 14px #20e6ff, 0 0 24px #a34dff !important;
+  filter: drop-shadow(0 0 6px rgba(25,230,242,.82)) !important;
+  animation: abgGearPulse 1.8s ease-in-out infinite !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-bottom .sidebar-footer-gear.is-active { animation: none !important; }
+}
