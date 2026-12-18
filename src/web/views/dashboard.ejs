@@ -1,8 +1,10 @@
 <!doctype html>
-<html lang="<%= language %>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title><link rel="stylesheet" href="/style.css"></head>
-<body><header><a class="logo" href="/dashboard">◆ Discord Bot</a><div><span><%= user.username %></span><form action="/logout" method="post" class="inline"><button class="secondary">Salir</button></form></div></header>
-<main class="wrap"><h1><%= tr("dashboard") %></h1><p><%= tr("selectServer") %></p><section class="cards">
-<% if (!guilds.length) { %><p><%= tr("noServers") %></p><% } %>
+<html lang="<%= language %>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070a16"><title>Servidores · Alpha Beta Games</title><link rel="stylesheet" href="/style.css"></head>
+<body><header class="topbar"><a class="brand-lockup" href="/dashboard"><img src="/assets/alpha-beta-games-logo.png" alt=""><span>ALPHA BETA GAMES</span></a><div class="top-actions"><span class="username"><%= user.username %></span><form action="/logout" method="post" class="inline"><button class="secondary" type="submit">Salir ↗</button></form></div></header>
+<div class="layout"><aside class="sidebar"><div class="side-label">WORKSPACE</div><a class="side-link active" href="/dashboard"><span class="side-icon">▦</span><span>Servidores</span></a><a class="side-link" href="/dashboard"><span class="side-icon">⌘</span><span>Vista general</span></a><div class="side-label">ALPHA BETA GAMES</div><div class="side-link"><span class="side-icon">✦</span><span>Control Center</span></div></aside>
+<main class="main"><div class="eyebrow">COMMUNITY MANAGEMENT / OVERVIEW</div><h1 class="page-title"><%= tr("dashboard") %></h1><p class="subtext"><%= tr("selectServer") %></p>
+<section class="hero"><div class="status">Sistema conectado</div><h1>Tu comunidad, bajo control.</h1><p>Selecciona un servidor para gestionar sus permisos, roles, canales, idioma y registros. Cada servidor mantiene su propia configuración.</p></section>
+<section class="cards"><% if (!guilds.length) { %><p class="empty"><%= tr("noServers") %></p><% } %>
 <% guilds.forEach(g => { %><article class="server"><div class="server-icon"><%= g.name.slice(0,1).toUpperCase() %></div><strong><%= g.name %></strong>
-<% if (g.botPresent) { %><small class="success">Bot instalado · <%= g.isAdmin ? "Administrador" : "Moderador (solo lectura)" %></small><a class="button" href="/dashboard/<%= g.id %>">Abrir configuración →</a><% } else { %><small>El bot todavía no está en este servidor.</small><a class="button" href="<%= g.inviteUrl %>" target="_blank" rel="noopener noreferrer">Invitar bot →</a><% } %></article><% }) %>
-</section></main></body></html>
+<% if (g.botPresent) { %><small class="success">● Bot instalado · <%= g.isAdmin ? "Administrador" : "Moderador · solo lectura" %></small><a class="button" href="/dashboard/<%= g.id %>">Administrar servidor <span>→</span></a><% } else { %><small>El bot todavía no está en este servidor.</small><a class="button" href="<%= g.inviteUrl %>" target="_blank" rel="noopener noreferrer">Invitar bot <span>↗</span></a><% } %></article><% }) %></section>
+</main></div></body></html>

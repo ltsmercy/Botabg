@@ -164,3 +164,15 @@ No es necesario volver a desplegar los comandos para esta actualización, salvo 
 - `/panel` utiliza `DASHBOARD_URL` para mostrar la dirección correcta del dashboard en Discord; configura ahí la URL accesible desde el dispositivo que abrirá el panel.
 - El dashboard muestra correctamente la confirmación después de guardar la configuración del servidor.
 - Se mantiene la versión 1.0.0 y no se incorporan módulos nuevos.
+
+## Alpha Beta Games — Dashboard visual 1.0.0
+
+- Nueva identidad visual Alpha Beta Games con el logo proporcionado.
+- Interfaz cyberpunk futurista con paleta cian, violeta y magenta.
+- Fondo ambiental animado mediante CSS (rejilla digital y barrido de luz), sin dependencias externas de imágenes animadas.
+- Diseño adaptable a escritorio, tablet y móvil.
+- Navegación lateral y secciones de resumen, permisos/roles, canales y registros.
+- Se conserva el flujo OAuth2, las rutas, los modelos MongoDB, los permisos y las funciones existentes.
+- No se agregan módulos nuevos.
+
+La versión del bot permanece en 1.0.0. Conserva tu `.env` al actualizar.
