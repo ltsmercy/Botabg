@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="<%= language %>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><a class="logo" href="/dashboard">◆ Discord Bot</a><div><span><%= user.username %></span><form action="/logout" method="post" class="inline"><button class="secondary">Salir</button></form></div></header>
+<main class="wrap"><h1><%= tr("dashboard") %></h1><p><%= tr("selectServer") %></p><section class="cards">
+<% if (!guilds.length) { %><p><%= tr("noServers") %></p><% } %>
+<% guilds.forEach(g => { %><a class="server" href="/dashboard/<%= g.id %>"><div class="server-icon"><%= g.name.slice(0,1).toUpperCase() %></div><strong><%= g.name %></strong><small>Abrir configuración →</small></a><% }) %>
+</section></main></body></html>

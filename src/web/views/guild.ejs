@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="<%= language %>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= guild.name %></title><link rel="stylesheet" href="/style.css"></head>
+<body><header><a class="logo" href="/dashboard">◆ Discord Bot</a><div><a href="/dashboard">Servidores</a><form action="/logout" method="post" class="inline"><button class="secondary">Salir</button></form></div></header>
+<main class="wrap"><a href="/dashboard" class="back">← Volver a servidores</a><h1><%= guild.name %></h1><p>Configuración independiente del servidor</p>
+<% if (typeof query !== 'undefined' && query.saved) { %><p class="success"><%= tr("saved") %></p><% } %>
+<form class="panel" method="post" action="/dashboard/<%= guild.id %>/settings">
+<label><%= tr("language") %><select name="language"><option value="es" <%= config.language==="es"?"selected":"" %>>Español</option><option value="en" <%= config.language==="en"?"selected":"" %>>English</option><option value="it" <%= config.language==="it"?"selected":"" %>>Italiano</option></select></label>
+<label><%= tr("logChannel") %><select name="logChannelId"><option value="">Desactivado</option><% channels.forEach(c => { %><option value="<%= c.id %>" <%= config.logChannelId===c.id?"selected":"" %>>#<%= c.name %></option><% }) %></select></label>
+<label>Roles seleccionados<select name="roleIds" multiple size="6"><% roles.forEach(r => { %><option value="<%= r.id %>" <%= config.selectedRoleIds.includes(r.id)?"selected":"" %>><%= r.name %></option><% }) %></select><small>Usa Ctrl o Cmd para seleccionar varios.</small></label>
+<label>Canales seleccionados<select name="channelIds" multiple size="6"><% channels.forEach(c => { %><option value="<%= c.id %>" <%= config.selectedChannelIds.includes(c.id)?"selected":"" %>>#<%= c.name %></option><% }) %></select><small>Usa Ctrl o Cmd para seleccionar varios.</small></label>
+<button class="button" type="submit"><%= tr("save") %></button></form>
+<section class="panel"><h2>Últimos registros</h2><% if (!logs.length) { %><p>Aún no hay eventos registrados.</p><% } %><ul class="logs"><% logs.forEach(log => { %><li><strong><%= log.event %></strong><span><%= log.details %></span><small><%= new Date(log.createdAt).toLocaleString() %></small></li><% }) %></ul></section>
+</main></body></html>

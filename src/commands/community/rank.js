@@ -1,7 +1,0 @@
-const {SlashCommandBuilder,EmbedBuilder}=require('discord.js');
-const Level=require('../../models/Level');const {levelFor}=require('../../modules/levels/engine');
-module.exports={data:new SlashCommandBuilder().setName('rank').setDescription('Muestra tu nivel y experiencia').addUserOption(o=>o.setName('usuario').setDescription('Usuario que quieres consultar')),async execute(i){
- await i.deferReply();const user=i.options.getUser('usuario')||i.user;const r=await Level.findOne({guildId:i.guildId,userId:user.id}).lean();const xp=r?.xp||0,level=levelFor(xp),base=level*level*100,next=(level+1)*(level+1)*100,progress=xp-base,needed=next-base;const filled=Math.max(0,Math.min(10,Math.floor(progress/needed*10)));const bar='▰'.repeat(filled)+'▱'.repeat(10-filled);
- const rank=await Level.countDocuments({guildId:i.guildId,xp:{$gt:xp}})+1;
- const embed=new EmbedBuilder().setColor(0x5865F2).setAuthor({name:`Perfil de ${user.username}`,iconURL:user.displayAvatarURL()}).setThumbnail(user.displayAvatarURL({size:256})).addFields({name:'Nivel',value:`**${level}**`,inline:true},{name:'Posición',value:`**#${rank}**`,inline:true},{name:'Mensajes',value:`**${r?.messages||0}**`,inline:true},{name:'Progreso',value:`${bar}\n**${progress.toLocaleString('es-CL')} / ${needed.toLocaleString('es-CL')} XP**`,inline:false},{name:'Experiencia total',value:`${xp.toLocaleString('es-CL')} XP`,inline:true}).setFooter({text:'ABG • Sistema de niveles'});
- return i.editReply({embeds:[embed]});}};

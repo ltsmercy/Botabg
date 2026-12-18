@@ -1,0 +1,108 @@
+const express = require("express");
+const session = require("express-session");
+const path = require("path");
+const GuildConfig = require("../models/GuildConfig");
+const LogEntry = require("../models/LogEntry");
+const { dictionaries, t } = require("../config/i18n");
+const { discordAuthUrl, exchangeCode, discordApi } = require("./auth");
+
+function createApp(client) {
+  const app = express();
+  app.set("view engine", "ejs");
+  app.set("views", path.join(__dirname, "views"));
+  app.use(express.urlencoded({ extended: false }));
+  app.use(express.static(path.join(__dirname, "public")));
+  app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 86400000 }
+  }));
+
+  const requireAuth = (req, res, next) => req.session.user ? next() : res.redirect("/");
+  const canManage = (guild) => {
+    const permissions = BigInt(guild.permissions || "0");
+    return (permissions & 0x20n) === 0x20n || (permissions & 0x8n) === 0x8n;
+  };
+
+  app.get("/", (req, res) => {
+    const auth = discordAuthUrl();
+    req.session.oauthState = auth.state;
+    res.render("index", { user: req.session.user, loginUrl: auth.url });
+  });
+
+  app.get("/auth/discord/callback", async (req, res, next) => {
+    try {
+      if (!req.query.code || !req.query.state || req.query.state !== req.session.oauthState) {
+        return res.status(400).send("Solicitud OAuth2 inválida. Vuelve a iniciar sesión.");
+      }
+      const token = await exchangeCode(req.query.code);
+      const user = await discordApi("/users/@me", token.access_token);
+      req.session.user = { id: user.id, username: user.username, avatar: user.avatar, accessToken: token.access_token };
+      delete req.session.oauthState;
+      res.redirect("/dashboard");
+    } catch (error) { next(error); }
+  });
+
+  app.post("/logout", (req, res) => req.session.destroy(() => res.redirect("/")));
+
+  app.get("/dashboard", requireAuth, async (req, res, next) => {
+    try {
+      const guilds = (await discordApi("/users/@me/guilds", req.session.user.accessToken)).filter(canManage);
+      const language = req.session.language || "es";
+      res.render("dashboard", { user: req.session.user, guilds, language, tr: (key) => t(language, key) });
+    } catch (error) { next(error); }
+  });
+
+  app.get("/dashboard/:guildId", requireAuth, async (req, res, next) => {
+    try {
+      const guilds = (await discordApi("/users/@me/guilds", req.session.user.accessToken)).filter(canManage);
+      const guild = guilds.find((item) => item.id === req.params.guildId);
+      if (!guild) return res.status(403).send("No tienes permisos para administrar este servidor.");
+      const botGuild = await client.guilds.fetch(guild.id).catch(() => null);
+      if (!botGuild) return res.status(409).send("Primero debes invitar el bot a este servidor.");
+      const config = await GuildConfig.findOneAndUpdate(
+        { guildId: guild.id }, { $setOnInsert: { guildId: guild.id } }, { upsert: true, new: true }
+      );
+      const channels = await botGuild.channels.fetch();
+      const roles = await botGuild.roles.fetch();
+      const logs = await LogEntry.find({ guildId: guild.id }).sort({ createdAt: -1 }).limit(20).lean();
+      const language = config.language || "es";
+      res.render("guild", {
+        user: req.session.user, guild, config, logs,
+        channels: [...channels.values()].filter(c => c && c.isTextBased() && c.guild),
+        roles: [...roles.values()].filter(r => r && !r.managed && r.id !== guild.id),
+        language, tr: (key) => t(language, key)
+      });
+    } catch (error) { next(error); }
+  });
+
+  app.post("/dashboard/:guildId/settings", requireAuth, async (req, res, next) => {
+    try {
+      const guilds = (await discordApi("/users/@me/guilds", req.session.user.accessToken)).filter(canManage);
+      const guild = guilds.find((item) => item.id === req.params.guildId);
+      if (!guild) return res.status(403).send("Sin permisos.");
+      const botGuild = await client.guilds.fetch(guild.id).catch(() => null);
+      if (!botGuild) return res.status(409).send("El bot no está en este servidor.");
+      const language = ["es", "en", "it"].includes(req.body.language) ? req.body.language : "es";
+      const logChannelId = req.body.logChannelId || null;
+      if (logChannelId) {
+        const channel = await botGuild.channels.fetch(logChannelId).catch(() => null);
+        if (!channel || !channel.isTextBased()) return res.status(400).send("Canal de logs no válido.");
+      }
+      const selectedRoleIds = Array.isArray(req.body.roleIds) ? req.body.roleIds : req.body.roleIds ? [req.body.roleIds] : [];
+      const selectedChannelIds = Array.isArray(req.body.channelIds) ? req.body.channelIds : req.body.channelIds ? [req.body.channelIds] : [];
+      await GuildConfig.findOneAndUpdate({ guildId: guild.id }, {
+        language, logChannelId, selectedRoleIds, selectedChannelIds, updatedBy: req.session.user.id
+      }, { upsert: true, new: true, runValidators: true });
+      res.redirect(`/dashboard/${guild.id}?saved=1`);
+    } catch (error) { next(error); }
+  });
+
+  app.use((error, req, res, next) => {
+    console.error("[Dashboard]", error);
+    res.status(500).send("Ocurrió un error interno. Revisa los registros del servidor.");
+  });
+  return app;
+}
+module.exports = { createApp };

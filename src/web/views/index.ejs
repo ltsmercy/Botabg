@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Discord Bot</title><link rel="stylesheet" href="/style.css"></head>
+<body><main class="auth"><div class="brand">◆</div><h1>Panel de administración</h1><p>Gestiona tu servidor de Discord desde un solo lugar.</p>
+<% if (user) { %><p>Sesión iniciada como <strong><%= user.username %></strong></p><a class="button" href="/dashboard">Abrir dashboard</a><% } else { %><a class="button" href="<%= loginUrl %>">Iniciar sesión con Discord</a><% } %>
+</main></body></html>

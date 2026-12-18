@@ -1,19 +1,12 @@
-const mongoose=require("mongoose");
-const schema=new mongoose.Schema({
- guildId:{type:String,unique:true,required:true},locale:{type:String,enum:["es","en","it"],default:"es"},prefix:{type:String,default:"!"},
- moderatorRoleIds:{type:[String],default:[]},adminRoleIds:{type:[String],default:[]},modLogChannelId:{type:String,default:null},
- eventLogs:{enabled:{type:Boolean,default:false},channelId:{type:String,default:null},events:{type:[String],default:["messageDelete","messageUpdate","memberJoin","memberLeave","banAdd","banRemove","channelCreate","channelDelete","roleCreate","roleDelete","roleUpdate","voiceUpdate"]}},
- welcome:{enabled:{type:Boolean,default:false},channelId:{type:String,default:null},message:{type:String,default:"¡Bienvenido {user} a **{server}**!"},title:{type:String,default:"¡Nuevo miembro!"},color:{type:String,default:"#5865F2"},imageUrl:{type:String,default:null},footer:{type:String,default:"¡Gracias por unirte!"},cardEnabled:{type:Boolean,default:false},cardAccentColor:{type:String,default:"#5865F2"},cardBackgroundUrl:{type:String,default:null},cardSubtitle:{type:String,default:"¡Qué bueno tenerte aquí!"},cardShowAvatar:{type:Boolean,default:true}},
- goodbye:{enabled:{type:Boolean,default:false},channelId:{type:String,default:null},message:{type:String,default:"{user} ha salido de **{server}**."},title:{type:String,default:"👋 Hasta pronto"},color:{type:String,default:"#747F8D"},imageUrl:{type:String,default:null},footer:{type:String,default:"Te esperamos de vuelta."},cardEnabled:{type:Boolean,default:false},cardAccentColor:{type:String,default:"#747F8D"},cardBackgroundUrl:{type:String,default:null},cardSubtitle:{type:String,default:"¡Esperamos verte pronto!"},cardShowAvatar:{type:Boolean,default:true}},
- selfRoles:{type:[String],default:[]},joinRoleIds:{type:[String],default:[]},
- levels:{enabled:{type:Boolean,default:true},channelId:{type:String,default:null},announce:{type:Boolean,default:true},xpMin:{type:Number,default:15},xpMax:{type:Number,default:25},cooldownSeconds:{type:Number,default:60},message:{type:String,default:"🎉 {user} ha subido al **nivel {level}**."},rewards:{type:[new mongoose.Schema({level:{type:Number,required:true,min:1,max:10000},roleId:{type:String,required:true}},{_id:false})],default:[]}},
- suggestions:{enabled:{type:Boolean,default:false},channelId:{type:String,default:null},reviewChannelId:{type:String,default:null}},
- tickets:{enabled:{type:Boolean,default:false},categoryId:{type:String,default:null},logChannelId:{type:String,default:null},supportRoleIds:{type:[String],default:[]},panelChannelId:{type:String,default:null},panelMessageId:{type:String,default:null},maxOpenPerUser:{type:Number,default:1},panelTitle:{type:String,default:"🎫 Centro de soporte ABG"},panelDescription:{type:String,default:"¿Necesitas ayuda? Abre un ticket privado y nuestro equipo te atenderá lo antes posible."},panelColor:{type:String,default:"#5865F2"},buttonLabel:{type:String,default:"Abrir ticket"},buttonEmoji:{type:String,default:"🎟️"}},
- invites:{enabled:{type:Boolean,default:false},channelId:{type:String,default:null},rewardCoins:{type:Number,default:0,min:0,max:1000000}},
-  birthdays:{enabled:{type:Boolean,default:false},channelId:{type:String,default:null},rewardCoins:{type:Number,default:0,min:0,max:1000000},timeZone:{type:String,default:"America/Santiago"},message:{type:String,default:"🎂 ¡Feliz cumpleaños, {user}! Que tengas un gran día."}},
- verification:{enabled:{type:Boolean,default:false},roleId:{type:String,default:null},channelId:{type:String,default:null},messageId:{type:String,default:null}},
- antiNuke:{enabled:{type:Boolean,default:false},threshold:{type:Number,default:3,min:2,max:20},windowSeconds:{type:Number,default:10,min:5,max:120},logChannelId:{type:String,default:null},trustedUserIds:{type:[String],default:[]}},
- antiRaid:{enabled:{type:Boolean,default:false},threshold:{type:Number,default:6,min:2,max:50},windowSeconds:{type:Number,default:20,min:5,max:300},action:{type:String,enum:["alert","timeout"],default:"alert"},logChannelId:{type:String,default:null},trustedUserIds:{type:[String],default:[]}},
- automod:{enabled:{type:Boolean,default:false},antiSpam:{type:Boolean,default:true},antiLinks:{type:Boolean,default:false},antiInvites:{type:Boolean,default:true},antiCaps:{type:Boolean,default:false},badWords:{type:[String],default:[]},maxMentions:{type:Number,default:5},spamMessages:{type:Number,default:5},spamWindowSeconds:{type:Number,default:7},capsMinLength:{type:Number,default:12},capsRatio:{type:Number,default:0.7},ignoredChannelIds:{type:[String],default:[]},ignoredRoleIds:{type:[String],default:[]}}
-},{timestamps:true});
-module.exports=mongoose.models.GuildConfig||mongoose.model("GuildConfig",schema);
+const mongoose = require("mongoose");
+
+const guildConfigSchema = new mongoose.Schema({
+  guildId: { type: String, required: true, unique: true, index: true },
+  language: { type: String, enum: ["es", "en", "it"], default: "es" },
+  logChannelId: { type: String, default: null },
+  selectedRoleIds: { type: [String], default: [] },
+  selectedChannelIds: { type: [String], default: [] },
+  updatedBy: { type: String, default: null }
+}, { timestamps: true });
+
+module.exports = mongoose.model("GuildConfig", guildConfigSchema);
