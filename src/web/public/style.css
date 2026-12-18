@@ -26,3 +26,16 @@
 
 /* Alpha Beta Games primary navigation */
 .sidebar-section-divider{height:1px;background:var(--line);margin:15px 4px 5px}.sidebar .side-link.active{color:#fff;background:linear-gradient(100deg,rgba(16,210,236,.17),rgba(145,83,255,.19));border:1px solid rgba(66,211,255,.28);box-shadow:inset 3px 0 0 var(--cyan),0 0 18px rgba(25,230,242,.06)}.sidebar .side-link[href="/dashboard"] .side-icon{color:#9e8cff}.sidebar .future-link{user-select:none}
+
+/* Sidebar refinements: server label, selected guild name and decorative settings hint */
+.side-label-group{display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden}
+.side-label-group .side-text{line-height:1.15}
+.side-subtext{display:block;color:#8e9cba;font:600 9px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase;line-height:1.2;padding-left:1px}
+.sidebar .dashboard-side-link{min-height:49px}
+.sidebar-config-hint{display:flex;align-items:center;gap:12px;min-height:38px;padding:8px 13px;margin-top:7px;color:#7583a4;opacity:.72;user-select:none;pointer-events:none}
+.sidebar-config-hint .side-icon{width:24px;text-align:center;font-size:15px;color:#9b8bda}
+.sidebar-config-hint .side-text{font-size:11px;letter-spacing:.04em}
+.sidebar-collapsed .side-label-group{display:none}
+.sidebar-collapsed .sidebar-config-hint{justify-content:center;padding:8px 0}
+.sidebar-collapsed .sidebar-config-hint .side-text{display:none}
+@media(max-width:850px){.sidebar .side-label-group{display:flex}.sidebar .side-subtext{display:block}.sidebar-config-hint{justify-content:flex-start;padding:8px 13px}.sidebar-config-hint .side-text{display:block}}
