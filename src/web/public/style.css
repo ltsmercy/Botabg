@@ -139,3 +139,16 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opaci
 .account-dropdown form .logout-link{color:#ff9bad}
 .account-dropdown form .logout-link .account-item-icon{background:rgba(255,90,125,.08);border-color:rgba(255,90,125,.2);color:#ff8da5}
 @media(max-width:560px){.account-user-meta{display:none}.account-trigger{padding:5px;border-radius:14px}.account-trigger .account-chevron{margin:0 3px}.account-dropdown{right:0!important;width:min(258px,calc(100vw - 24px))!important;min-width:0!important}}
+
+/* ABG performance pass: reduce paint-heavy effects during page scrolling. */
+html{scroll-behavior:auto!important;overscroll-behavior-y:contain}
+body{background-attachment:scroll!important}
+body:before{animation:none!important;will-change:auto!important}
+body:after{animation:none!important;transform:none!important}
+.topbar,.sidebar,.server,.panel,.stat-card,.auth,.account-dropdown{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.brand-lockup img{animation:none!important;filter:drop-shadow(0 0 7px rgba(25,230,242,.38))!important}
+.sidebar-footer-gear.is-active{animation:none!important}
+button,.button,.server,.layout,.sidebar,.account-trigger,.account-chevron{transition-duration:.12s!important}
+button:hover,.button:hover,.server:hover{transform:none!important}
+@media(max-width:850px){.layout{contain:layout style}.sidebar{overscroll-behavior-x:contain}}
+@media(prefers-reduced-motion:reduce){body:after{display:none!important}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

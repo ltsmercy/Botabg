@@ -46,7 +46,7 @@
     if (settingsArea) settingsArea.hidden = false;
     setSettingsActive(true);
     [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = true; });
-    document.querySelector('.main')?.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector('.main')?.scrollTo({ top: 0, behavior: 'auto' });
     history.replaceState(null, '', '#settings');
   });
   if (location.hash === '#settings' && settingsArea) {
@@ -61,7 +61,7 @@
     [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = false; });
     history.replaceState(null, '', '#overview');
     setMobileOpen(false);
-    document.querySelector('.main')?.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector('.main')?.scrollTo({ top: 0, behavior: 'auto' });
   });
 
   document.querySelector('.brand-lockup')?.addEventListener('click', () => {
