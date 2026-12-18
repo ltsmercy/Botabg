@@ -178,7 +178,8 @@ function createApp(client) {
       const totalLogs = await LogEntry.countDocuments(logQuery);
       const logs = await LogEntry.find(logQuery).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize).lean();
       const eventTypes = await LogEntry.distinct("event", { guildId: guild.id });
-      const language = config.language || "es";
+      const language = config.language || req.session.language || "es";
+      req.session.language = language;
       res.render("guild", {
         user: req.session.user, guild, config, logs, serverStats,
         logPage: page, logPages: Math.max(1, Math.ceil(totalLogs / pageSize)), totalLogs, eventTypes, eventFilter, search,
@@ -228,6 +229,7 @@ function createApp(client) {
         selectedChannelIds: cleanChannelIds(req.body.channelIds),
         updatedBy: req.session.user.id
       }, { upsert: true, new: true, runValidators: true });
+      req.session.language = language;
       await recordAudit(client, botGuild, "dashboard_settings_updated", req.session.user.id,
         `Configuración actualizada por ${req.session.user.username}. Idioma: ${language}; canal de logs: ${logChannelId || "desactivado"}; roles administradores: ${adminRoleIds.length}; roles moderadores: ${moderatorRoleIds.length}; otros roles: ${cleanRoleIds(req.body.roleIds).length}; canales: ${cleanChannelIds(req.body.channelIds).length}.`);
       res.redirect(`/dashboard/${guild.id}?saved=1`);

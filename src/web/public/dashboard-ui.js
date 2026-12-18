@@ -23,6 +23,8 @@
   };
   accountTrigger?.addEventListener('click', (event) => {
     event.stopPropagation();
+    // The account menu and mobile navigation are mutually exclusive.
+    if (layout?.classList.contains('mobile-sidebar-open')) { setAccountOpen(false); return; }
     setAccountOpen(accountDropdown.hidden);
   });
   document.addEventListener('click', (event) => {
@@ -65,8 +67,10 @@
   });
 
   const setMobileOpen = (open) => {
+    if (open) setAccountOpen(false);
     layout?.classList.toggle('mobile-sidebar-open', open);
     sidebarToggle?.setAttribute('aria-expanded', String(open));
+    if (accountTrigger) accountTrigger.disabled = Boolean(open);
   };
   sidebarToggle?.addEventListener('click', () => setMobileOpen(!layout.classList.contains('mobile-sidebar-open')));
   sidebarClose?.addEventListener('click', () => setMobileOpen(false));

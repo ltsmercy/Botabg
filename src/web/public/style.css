@@ -90,3 +90,11 @@ body:after{background:linear-gradient(110deg,transparent 35%,rgba(25,230,242,.05
 .sidebar-brand-mark{box-shadow:0 0 12px rgba(25,230,242,.28),inset 0 0 12px rgba(229,44,255,.15);text-shadow:0 0 8px var(--cyan)}
 @keyframes brandGlow{from{filter:drop-shadow(0 0 6px rgba(25,230,242,.55))}to{filter:drop-shadow(0 0 13px rgba(25,230,242,.95)) drop-shadow(0 0 19px rgba(229,44,255,.6))}}
 @media(max-width:600px){.server-selection-main .cards{grid-template-columns:1fr}.server-selection-main .server{min-height:180px}}
+
+
+/* ABG FIX: make the animated cyberpunk backdrop visible on desktop and mobile. */
+body{position:relative;isolation:isolate;background-color:#040610!important;background-image:radial-gradient(ellipse at 12% 18%,rgba(25,230,242,.19),transparent 36%),radial-gradient(ellipse at 88% 12%,rgba(229,44,255,.20),transparent 37%),linear-gradient(135deg,#040610 0%,#080d20 48%,#10071b 100%)!important;background-attachment:fixed!important}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.72;background-image:linear-gradient(rgba(25,230,242,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(25,230,242,.09) 1px,transparent 1px),radial-gradient(circle,rgba(229,44,255,.32) 1px,transparent 2px);background-size:32px 32px,32px 32px,74px 74px;animation:gridDrift 18s linear infinite}
+body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8;background:linear-gradient(110deg,transparent 30%,rgba(25,230,242,.075) 46%,rgba(229,44,255,.09) 51%,transparent 66%);animation:scan 11s ease-in-out infinite}
+.topbar,.layout,.main{position:relative;z-index:1}
+@media(max-width:850px){body:before{background-size:26px 26px,26px 26px,62px 62px;opacity:.62}body:after{opacity:.55}}
