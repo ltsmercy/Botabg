@@ -19,6 +19,19 @@ function createApp(client) {
     cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 86400000 }
   }));
 
+  // Hosts permitidos para OAuth2. Se comparan con el host real de la petición
+  // para evitar aceptar redirect_uri arbitrarias enviadas por el navegador.
+  const allowedRedirectUris = (process.env.DISCORD_CALLBACK_URLS || process.env.DISCORD_CALLBACK_URL || "")
+    .split(",").map(value => value.trim()).filter(Boolean);
+
+  function getAllowedRedirectUri(req) {
+    const host = req.get("host");
+    if (!host) return null;
+    const protocol = req.protocol;
+    const candidate = `${protocol}://${host}/auth/discord/callback`;
+    return allowedRedirectUris.includes(candidate) ? candidate : null;
+  }
+
   const requireAuth = (req, res, next) => req.session.user ? next() : res.redirect("/");
   const canManage = (guild) => {
     const permissions = BigInt(guild.permissions || "0");
@@ -26,8 +39,13 @@ function createApp(client) {
   };
 
   app.get("/", (req, res) => {
-    const auth = discordAuthUrl();
+    const redirectUri = getAllowedRedirectUri(req);
+    if (!redirectUri) {
+      return res.status(400).send("Esta dirección local no está autorizada para OAuth2. Añádela a DISCORD_CALLBACK_URLS y a Redirects en Discord Developer Portal.");
+    }
+    const auth = discordAuthUrl(redirectUri);
     req.session.oauthState = auth.state;
+    req.session.oauthRedirectUri = redirectUri;
     res.render("index", { user: req.session.user, loginUrl: auth.url });
   });
 
@@ -36,10 +54,15 @@ function createApp(client) {
       if (!req.query.code || !req.query.state || req.query.state !== req.session.oauthState) {
         return res.status(400).send("Solicitud OAuth2 inválida. Vuelve a iniciar sesión.");
       }
-      const token = await exchangeCode(req.query.code);
+      const redirectUri = req.session.oauthRedirectUri;
+      if (!redirectUri || !allowedRedirectUris.includes(redirectUri)) {
+        return res.status(400).send("La dirección de retorno OAuth2 no está autorizada. Vuelve a iniciar sesión.");
+      }
+      const token = await exchangeCode(req.query.code, redirectUri);
       const user = await discordApi("/users/@me", token.access_token);
       req.session.user = { id: user.id, username: user.username, avatar: user.avatar, accessToken: token.access_token };
       delete req.session.oauthState;
+      delete req.session.oauthRedirectUri;
       res.redirect("/dashboard");
     } catch (error) { next(error); }
   });

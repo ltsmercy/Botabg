@@ -1,17 +1,17 @@
 const crypto = require("crypto");
 
-function discordAuthUrl() {
+function discordAuthUrl(redirectUri) {
   const state = crypto.randomBytes(16).toString("hex");
   return { state, url: "https://discord.com/oauth2/authorize?" + new URLSearchParams({
     client_id: process.env.DISCORD_CLIENT_ID,
-    redirect_uri: process.env.DISCORD_CALLBACK_URL,
+    redirect_uri: redirectUri,
     response_type: "code",
     scope: "identify guilds",
     state
   }).toString() };
 }
 
-async function exchangeCode(code) {
+async function exchangeCode(code, redirectUri) {
   const response = await fetch("https://discord.com/api/oauth2/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -20,7 +20,7 @@ async function exchangeCode(code) {
       client_secret: process.env.DISCORD_CLIENT_SECRET,
       grant_type: "authorization_code",
       code,
-      redirect_uri: process.env.DISCORD_CALLBACK_URL
+      redirect_uri: redirectUri
     })
   });
   if (!response.ok) throw new Error("Discord OAuth2 rechazó el código de autorización.");
