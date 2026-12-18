@@ -3,7 +3,7 @@
 <body><header><a class="logo" href="/dashboard">◆ Discord Bot</a><div><a href="/dashboard">Servidores</a><form action="/logout" method="post" class="inline"><button class="secondary">Salir</button></form></div></header>
 <main class="wrap"><a href="/dashboard" class="back">← Volver a servidores</a><h1><%= guild.name %></h1><p>Configuración independiente de este servidor. Los cambios no afectan a tus otros servidores.</p>
 <% if (!isAdmin) { %><p class="notice">Acceso de moderador: puedes consultar la configuración y los registros, pero no modificarlos.</p><% } %>
-<% if (typeof query !== 'undefined' && query.saved) { %><p class="success"><%= tr("saved") %></p><% } %>
+<% if (saved) { %><p class="success"><%= tr("saved") %></p><% } %>
 <form class="panel" method="post" action="/dashboard/<%= guild.id %>/settings"><fieldset <%= isAdmin ? "" : "disabled" %>>
 <label><%= tr("language") %><select name="language"><option value="es" <%= config.language==="es"?"selected":"" %>>Español</option><option value="en" <%= config.language==="en"?"selected":"" %>>English</option><option value="it" <%= config.language==="it"?"selected":"" %>>Italiano</option></select></label>
 <label><%= tr("logChannel") %><select name="logChannelId"><option value="">Desactivado</option><% channels.forEach(c => { %><option value="<%= c.id %>" <%= config.logChannelId===c.id?"selected":"" %>>#<%= c.name %></option><% }) %></select></label>
@@ -12,5 +12,13 @@
 <label>Otros roles seleccionados<select name="roleIds" multiple size="5"><% roles.forEach(r => { %><option value="<%= r.id %>" <%= (config.selectedRoleIds || []).includes(r.id)?"selected":"" %>><%= r.name %></option><% }) %></select></label>
 <label>Canales seleccionados<select name="channelIds" multiple size="5"><% channels.forEach(c => { %><option value="<%= c.id %>" <%= (config.selectedChannelIds || []).includes(c.id)?"selected":"" %>>#<%= c.name %></option><% }) %></select></label>
 <% if (isAdmin) { %><button class="button" type="submit"><%= tr("save") %></button><% } %></fieldset></form>
-<section class="panel"><h2>Últimos registros</h2><% if (!logs.length) { %><p>Aún no hay eventos registrados.</p><% } %><ul class="logs"><% logs.forEach(log => { %><li><strong><%= log.event %></strong><span><%= log.details %></span><small><%= new Date(log.createdAt).toLocaleString() %></small></li><% }) %></ul></section>
+<section class="panel"><h2>Registro de actividad</h2><p><%= totalLogs %> eventos encontrados.</p>
+<form method="get" action="/dashboard/<%= guild.id %>" class="log-filters">
+<label>Buscar en detalles<input type="search" name="q" value="<%= search %>" placeholder="Texto o nombre de rol/canal"></label>
+<label>Tipo de evento<select name="event"><option value="">Todos los eventos</option><% eventTypes.forEach(type => { %><option value="<%= type %>" <%= eventFilter===type?"selected":"" %>><%= type %></option><% }) %></select></label>
+<button class="button" type="submit">Filtrar</button><a class="secondary" href="/dashboard/<%= guild.id %>">Limpiar</a>
+</form>
+<% if (!logs.length) { %><p>No hay eventos que coincidan con estos filtros.</p><% } %><ul class="logs"><% logs.forEach(log => { %><li><strong><%= log.event %></strong><span><%= log.details %></span><small><%= new Date(log.createdAt).toLocaleString() %><% if (log.userId) { %> · Usuario: <%= log.userId %><% } %></small></li><% }) %></ul>
+<nav class="pagination"><% if (logPage > 1) { %><a class="secondary" href="?page=<%= logPage-1 %>&event=<%= encodeURIComponent(eventFilter) %>&q=<%= encodeURIComponent(search) %>">← Anterior</a><% } %><span>Página <%= logPage %> de <%= logPages %></span><% if (logPage < logPages) { %><a class="secondary" href="?page=<%= logPage+1 %>&event=<%= encodeURIComponent(eventFilter) %>&q=<%= encodeURIComponent(search) %>">Siguiente →</a><% } %></nav>
+</section>
 </main></body></html>

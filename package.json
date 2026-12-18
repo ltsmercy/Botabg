@@ -1,8 +1,8 @@
 {
   "name": "discord-bot-nuevo",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Base multiservidor de Discord con dashboard web",
+  "description": "Base estable multiservidor con dashboard OAuth2, permisos centrales y auditoría",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

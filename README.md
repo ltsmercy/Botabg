@@ -96,3 +96,71 @@ Los roles administradores/moderadores son permisos del dashboard en esta etapa. 
 - La lista principal muestra los servidores donde el usuario tiene acceso autorizado y permite invitar el bot en servidores administrables donde aún no está instalado.
 - Registro de auditoría ampliado con el resumen de los cambios de configuración.
 - Se conserva el flujo OAuth2 con estado de un solo uso en MongoDB y sesiones persistentes.
+
+
+## Versión 0.5.0 — Permisos centrales y auditoría ampliada
+
+- La autorización por servidor se centraliza en `src/services/permissions.js` y se reutiliza desde el dashboard y los comandos del bot.
+- `/panel` ahora valida en el servidor si el usuario tiene permiso nativo o un rol administrador/moderador configurado.
+- Se amplía la auditoría con creación, eliminación y cambios de roles, además de creación, eliminación y renombrado de canales.
+- Los eventos se guardan en MongoDB y, si hay un canal de logs configurado, se publican allí.
+- Los cambios de configuración del dashboard también pasan por el mismo sistema de auditoría.
+- Se conserva el flujo OAuth2 estable, las sesiones persistentes y las configuraciones multiservidor existentes.
+
+### Actualización
+1. Conserva tu `.env` actual y reemplaza los archivos con esta versión.
+2. Ejecuta `npm install` si Homedroid no instala dependencias automáticamente.
+3. Ejecuta `npm run deploy:commands` para actualizar `/panel`.
+4. Reinicia el bot y comprueba el log `[BOT VERSION] 0.5.0 - Central permissions and audit system`.
+
+Nota: las acciones registradas identifican el tipo de evento; Discord no entrega siempre el autor del cambio en estos eventos. No se inventa un usuario cuando Discord no lo proporciona.
+
+## Versión 0.6.0
+- Registro de actividad con búsqueda por texto y filtro por tipo de evento.
+- Paginación de registros (25 por página) para evitar cargar todo el historial.
+- Los registros muestran el ID del usuario cuando el evento lo proporciona.
+- Auditoría de cambios ampliada para roles y canales (visibilidad, menciones, tema, NSFW y modo lento cuando aplica).
+- Se conserva el flujo OAuth2 con estado de un solo uso en MongoDB y sesiones persistentes.
+
+Para actualizar: conserva tu `.env`, reemplaza los archivos por los de este ZIP, ejecuta `npm install` y reinicia el bot. No es necesario volver a desplegar comandos para esta versión.
+
+
+## Versión 0.7.0
+
+- Amplía la auditoría de cambios de roles y canales para identificar al ejecutor mediante los registros de auditoría de Discord cuando el bot tiene permiso `Ver registro de auditoría`.
+- Registra cambios de roles asignados a miembros y cambios de apodo.
+- Los registros incluyen una mención del ejecutor en el canal de logs cuando Discord permite identificarlo.
+- La búsqueda del historial también encuentra el ID del usuario responsable.
+- Si el bot no tiene permiso para consultar el registro de auditoría, los eventos se guardan igualmente sin atribución.
+
+Para obtener atribución de acciones, habilita `Ver registro de auditoría` para el bot en el servidor. No es necesario conceder permisos de administrador.
+
+## Versión 1.0.0 — Base estable
+
+Esta versión consolida la base principal del bot antes de ampliar otros módulos.
+
+- Dashboard multiservidor con OAuth2 de Discord y sesiones persistentes en MongoDB.
+- Configuración independiente por servidor.
+- Permisos centralizados para administradores y moderadores.
+- Moderadores con acceso de consulta y administradores con capacidad de configuración.
+- Comando `/panel` protegido por las mismas reglas centrales.
+- Historial de actividad con búsqueda, filtros y paginación.
+- Auditoría de miembros, apodos, roles y canales; atribución del ejecutor cuando Discord permite consultarlo.
+- Idiomas ES/EN/IT.
+
+**Estado:** versión base 1.0.0. Se mantiene esta numeración mientras trabajamos en mejoras y nuevos módulos. Los cambios posteriores de módulos se incorporarán sin cambiar la versión base hasta que acordemos una nueva versión.
+
+### Actualización desde 0.7.0
+1. Conserva tu `.env` actual; no lo reemplaces por `.env.example`.
+2. Reemplaza los archivos del proyecto con los de este ZIP.
+3. Ejecuta `npm install`.
+4. Reinicia Homedroid.
+5. Comprueba que el arranque indique `[BOT VERSION] 1.0.0`.
+
+No es necesario volver a desplegar los comandos para esta actualización, salvo que hayas cambiado los comandos manualmente.
+
+
+### Ajuste del panel y confirmación de guardado (1.0.0)
+- `/panel` utiliza `DASHBOARD_URL` para mostrar la dirección correcta del dashboard en Discord; configura ahí la URL accesible desde el dispositivo que abrirá el panel.
+- El dashboard muestra correctamente la confirmación después de guardar la configuración del servidor.
+- Se mantiene la versión 1.0.0 y no se incorporan módulos nuevos.
