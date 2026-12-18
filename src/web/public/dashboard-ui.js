@@ -20,6 +20,7 @@
     const shouldOpen = Boolean(open) && !accountTrigger.disabled;
     accountDropdown.hidden = !shouldOpen;
     accountTrigger.setAttribute('aria-expanded', String(shouldOpen));
+    accountTrigger.setAttribute('aria-label', shouldOpen ? (document.documentElement.lang === 'en' ? 'Close account options' : document.documentElement.lang === 'it' ? 'Chiudi opzioni account' : 'Cerrar opciones de cuenta') : (document.documentElement.lang === 'en' ? 'Open account options' : document.documentElement.lang === 'it' ? 'Apri opzioni account' : 'Abrir opciones de cuenta'));
     accountMenu?.classList.toggle('is-open', shouldOpen);
   };
   accountTrigger?.addEventListener('click', (event) => {
@@ -29,6 +30,7 @@
     setAccountOpen(accountDropdown.hidden);
   });
   accountDropdown?.addEventListener('click', (event) => event.stopPropagation());
+  accountDropdown?.querySelectorAll('a,button').forEach(item => item.addEventListener('keydown', event => { if (event.key === 'Escape') { setAccountOpen(false); accountTrigger?.focus(); } }));
   document.addEventListener('click', (event) => {
     if (accountMenu && !accountMenu.contains(event.target)) setAccountOpen(false);
   });
@@ -87,8 +89,10 @@
     const collapsed = body.classList.contains('sidebar-collapsed');
     const mobile = window.matchMedia('(max-width: 850px)').matches;
     sidebarCollapse.textContent = mobile ? '×' : (collapsed ? '›' : '‹');
-    sidebarCollapse.setAttribute('aria-label', mobile ? 'Cerrar navegación' : (collapsed ? 'Expandir menú' : 'Contraer menú'));
-    sidebarCollapse.title = mobile ? 'Cerrar navegación' : (collapsed ? 'Expandir menú' : 'Contraer menú');
+    const lang = document.documentElement.lang;
+    const labels = lang === 'en' ? ['Close navigation','Expand menu','Collapse menu'] : lang === 'it' ? ['Chiudi navigazione','Espandi menu','Comprimi menu'] : ['Cerrar navegación','Expandir menú','Contraer menú'];
+    sidebarCollapse.setAttribute('aria-label', mobile ? labels[0] : (collapsed ? labels[1] : labels[2]));
+    sidebarCollapse.title = mobile ? labels[0] : (collapsed ? labels[1] : labels[2]);
   };
   sidebarCollapse?.addEventListener('click', () => {
     if (window.matchMedia('(max-width: 850px)').matches) {

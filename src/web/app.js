@@ -83,7 +83,8 @@ function createApp(client) {
     try {
       await OAuthState.create({ state: auth.state, redirectUri });
       console.log("[OAuth2] Estado creado y guardado en MongoDB.");
-      res.render("index", { user: req.session.user, loginUrl: auth.url });
+      const language = req.session.language || "es";
+      res.render("index", { user: req.session.user, loginUrl: auth.url, language, tr: key => t(language, key) });
     } catch (error) {
       console.error("[OAuth2] No se pudo guardar el estado:", error);
       res.status(503).send("No se pudo iniciar OAuth2 porque MongoDB no guardó el estado. Revisa la conexión y vuelve a intentarlo.");
