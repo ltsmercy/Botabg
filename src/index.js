@@ -11,7 +11,7 @@ async function main() {
 
   await mongoose.connect(process.env.MONGODB_URI);
   console.log("[MongoDB] Conectado");
-  console.log(`[BOT VERSION] ${require("../package.json").version} - OAuth2 MongoDB State Store`);
+  console.log(`[BOT VERSION] ${require("../package.json").version} - Permissions and audit log`);
 
   const client = new Client({
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
@@ -25,7 +25,7 @@ async function main() {
       const url = `http://127.0.0.1:${process.env.PORT || 3000}/dashboard`;
       await interaction.reply({
         content: `Abre la dashboard para administrar tus servidores: ${url}`,
-        ephemeral: true
+        flags: 64
       }).catch((error) => console.error("[Commands] Error en /panel:", error));
     }
   });

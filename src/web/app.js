@@ -57,6 +57,27 @@ function createApp(client) {
     return (await discordApi("/users/@me/guilds", req.session.user.accessToken)).filter(canManage);
   }
 
+  // Server-side authorization: never trust role selections submitted by the browser.
+  async function getGuildAccess(guild, userId) {
+    const botGuild = await client.guilds.fetch(guild.id).catch(() => null);
+    if (!botGuild) return { botGuild: null, isAdmin: false, isModerator: false };
+    const config = await GuildConfig.findOne({ guildId: guild.id }).lean();
+    const nativeAdmin = canManage(guild);
+    const member = await botGuild.members.fetch(userId).catch(() => null);
+    const roleIds = new Set(member ? [...member.roles.cache.keys()] : []);
+    const configuredAdmin = (config?.adminRoleIds || []).some(id => roleIds.has(id));
+    const configuredModerator = (config?.moderatorRoleIds || []).some(id => roleIds.has(id));
+    return {
+      botGuild,
+      isAdmin: nativeAdmin || configuredAdmin,
+      isModerator: nativeAdmin || configuredAdmin || configuredModerator
+    };
+  }
+
+  async function writeAudit(guildId, userId, event, details) {
+    await LogEntry.create({ guildId, userId, event, details });
+  }
+
   function makeBotInvite(guildId) {
     const params = new URLSearchParams({
       client_id: process.env.DISCORD_CLIENT_ID,
@@ -133,8 +154,10 @@ function createApp(client) {
       const guilds = await getManageableGuilds(req);
       const guild = guilds.find(item => item.id === req.params.guildId);
       if (!guild) return res.status(403).send("No tienes permisos para administrar este servidor.");
-      const botGuild = await client.guilds.fetch(guild.id).catch(() => null);
+      const access = await getGuildAccess(guild, req.session.user.id);
+      const botGuild = access.botGuild;
       if (!botGuild) return res.status(409).send("Primero debes invitar el bot a este servidor. Vuelve al panel y utiliza el enlace de invitación.");
+      if (!access.isModerator) return res.status(403).send("No tienes un rol administrador o moderador configurado para este servidor.");
       const config = await GuildConfig.findOneAndUpdate(
         { guildId: guild.id }, { $setOnInsert: { guildId: guild.id } }, { upsert: true, new: true }
       );
@@ -156,8 +179,10 @@ function createApp(client) {
       const guilds = await getManageableGuilds(req);
       const guild = guilds.find(item => item.id === req.params.guildId);
       if (!guild) return res.status(403).send("No tienes permisos para modificar este servidor.");
-      const botGuild = await client.guilds.fetch(guild.id).catch(() => null);
+      const access = await getGuildAccess(guild, req.session.user.id);
+      const botGuild = access.botGuild;
       if (!botGuild) return res.status(409).send("El bot no está en este servidor.");
+      if (!access.isAdmin) return res.status(403).send("Solo los administradores del servidor o los roles administradores configurados pueden guardar cambios.");
       const language = ["es", "en", "it"].includes(req.body.language) ? req.body.language : "es";
       const logChannelId = req.body.logChannelId || null;
       if (logChannelId) {
@@ -176,15 +201,19 @@ function createApp(client) {
         .filter(channel => channel && channel.isTextBased() && channel.guildId === guild.id).map(channel => channel.id));
       const cleanChannelIds = value => [...new Set(asArray(value).filter(id => validChannelIds.has(id)))];
 
+      const adminRoleIds = cleanRoleIds(req.body.adminRoleIds);
+      const moderatorRoleIds = cleanRoleIds(req.body.moderatorRoleIds);
       await GuildConfig.findOneAndUpdate({ guildId: guild.id }, {
         language,
         logChannelId,
-        adminRoleIds: cleanRoleIds(req.body.adminRoleIds),
-        moderatorRoleIds: cleanRoleIds(req.body.moderatorRoleIds),
+        adminRoleIds,
+        moderatorRoleIds,
         selectedRoleIds: cleanRoleIds(req.body.roleIds),
         selectedChannelIds: cleanChannelIds(req.body.channelIds),
         updatedBy: req.session.user.id
       }, { upsert: true, new: true, runValidators: true });
+      await writeAudit(guild.id, req.session.user.id, "dashboard_settings_updated",
+        `Configuración actualizada por ${req.session.user.username}. Roles administradores: ${adminRoleIds.length}; roles moderadores: ${moderatorRoleIds.length}.`);
       res.redirect(`/dashboard/${guild.id}?saved=1`);
     } catch (error) { next(error); }
   });

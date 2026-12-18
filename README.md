@@ -66,3 +66,23 @@ Base inicial independiente: Discord.js v14, Express, MongoDB Atlas y dashboard O
 2. Conserva tu `.env` actual; no lo sobrescribas con `.env.example`.
 3. Ejecuta `npm install` y reinicia el servicio.
 4. Comprueba en los logs: `[BOT VERSION] 0.2.0 - Multiserver dashboard`.
+
+
+## Versión 0.3.0 — Permisos por roles y auditoría
+
+- La autorización se comprueba en el servidor, consultando los roles reales del miembro en Discord.
+- Administradores nativos (Manage Server / Administrator) conservan el acceso completo.
+- Los roles configurados como administradores pueden guardar cambios en el dashboard.
+- Los roles configurados como moderadores pueden consultar la configuración, pero no guardarla.
+- Las rutas validan nuevamente el acceso en cada petición; ocultar controles no se usa como mecanismo de seguridad.
+- Cada guardado genera un registro `dashboard_settings_updated` en el historial de ese servidor.
+- Se actualiza la identificación de versión en el arranque y el uso de `flags` en la respuesta efímera de `/panel`.
+
+### Importante
+Los roles administradores/moderadores son permisos del dashboard en esta etapa. Los comandos de módulos futuros deberán llamar al mismo servicio de autorización antes de ejecutar acciones. Los roles de Discord no se elevan por encima de los permisos propios del bot: el bot sigue limitado por sus permisos y jerarquía de roles.
+
+### Actualización
+1. Conserva tu `.env` actual.
+2. Reemplaza los archivos del proyecto con esta versión y ejecuta `npm install`.
+3. Reinicia Homedroid.
+4. Comprueba `[BOT VERSION] 0.3.0 - Permissions and audit log`.
