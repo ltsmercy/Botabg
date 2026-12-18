@@ -49,3 +49,20 @@ Base inicial independiente: Discord.js v14, Express, MongoDB Atlas y dashboard O
 - Los estados caducan automáticamente después de 10 minutos mediante un índice TTL.
 - En el arranque se imprime `[BOT VERSION] 0.1.5 - OAuth2 MongoDB State Store`. Comprueba esa línea en Homedroid para confirmar que está ejecutando esta versión.
 - Requiere una conexión MongoDB funcional antes de iniciar el dashboard.
+
+
+## Versión 0.2.0 — Multiservidor y roles
+
+- Conserva el flujo OAuth2 de 0.1.5: estado de un solo uso en MongoDB y sesiones persistentes.
+- El dashboard distingue servidores administrables donde el bot ya está instalado de aquellos donde falta.
+- En servidores sin bot, muestra un enlace de invitación dirigido a ese servidor.
+- Las configuraciones se guardan por `guildId`; cada servidor conserva idioma, canal de logs, roles y canales propios.
+- Añade selección de roles administradores y moderadores por servidor.
+- El servidor valida que los roles y canales enviados pertenezcan al servidor seleccionado.
+- La autorización para abrir/guardar la configuración sigue comprobando los permisos OAuth2 `Manage Guild` o `Administrator`.
+
+### Actualización
+1. Reemplaza los archivos del proyecto por esta versión.
+2. Conserva tu `.env` actual; no lo sobrescribas con `.env.example`.
+3. Ejecuta `npm install` y reinicia el servicio.
+4. Comprueba en los logs: `[BOT VERSION] 0.2.0 - Multiserver dashboard`.

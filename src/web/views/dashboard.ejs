@@ -3,5 +3,6 @@
 <body><header><a class="logo" href="/dashboard">◆ Discord Bot</a><div><span><%= user.username %></span><form action="/logout" method="post" class="inline"><button class="secondary">Salir</button></form></div></header>
 <main class="wrap"><h1><%= tr("dashboard") %></h1><p><%= tr("selectServer") %></p><section class="cards">
 <% if (!guilds.length) { %><p><%= tr("noServers") %></p><% } %>
-<% guilds.forEach(g => { %><a class="server" href="/dashboard/<%= g.id %>"><div class="server-icon"><%= g.name.slice(0,1).toUpperCase() %></div><strong><%= g.name %></strong><small>Abrir configuración →</small></a><% }) %>
+<% guilds.forEach(g => { %><article class="server"><div class="server-icon"><%= g.name.slice(0,1).toUpperCase() %></div><strong><%= g.name %></strong>
+<% if (g.botPresent) { %><small class="success">Bot instalado · Configuración disponible</small><a class="button" href="/dashboard/<%= g.id %>">Abrir configuración →</a><% } else { %><small>El bot todavía no está en este servidor.</small><a class="button" href="<%= g.inviteUrl %>" target="_blank" rel="noopener noreferrer">Invitar bot →</a><% } %></article><% }) %>
 </section></main></body></html>
