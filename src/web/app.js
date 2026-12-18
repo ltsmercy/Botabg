@@ -46,13 +46,28 @@ function createApp(client) {
     const auth = discordAuthUrl(redirectUri);
     req.session.oauthState = auth.state;
     req.session.oauthRedirectUri = redirectUri;
-    res.render("index", { user: req.session.user, loginUrl: auth.url });
+
+    // Persist the OAuth state before rendering the login page. This avoids
+    // a callback arriving before the session store has saved the state.
+    req.session.save((saveError) => {
+      if (saveError) {
+        console.error("[OAuth2] No se pudo guardar la sesión:", saveError);
+        return res.status(500).send("No se pudo iniciar la sesión OAuth2. Inténtalo nuevamente.");
+      }
+      res.render("index", { user: req.session.user, loginUrl: auth.url });
+    });
   });
 
   app.get("/auth/discord/callback", async (req, res, next) => {
     try {
-      if (!req.query.code || !req.query.state || req.query.state !== req.session.oauthState) {
-        return res.status(400).send("Solicitud OAuth2 inválida. Vuelve a iniciar sesión.");
+      if (!req.query.code || !req.query.state || !req.session.oauthState || req.query.state !== req.session.oauthState) {
+        console.warn("[OAuth2] Estado inválido o sesión perdida en callback.", {
+          hasCode: Boolean(req.query.code),
+          hasState: Boolean(req.query.state),
+          hasSessionState: Boolean(req.session.oauthState),
+          host: req.get("host")
+        });
+        return res.status(400).send("La sesión de acceso expiró o se perdió. Vuelve a la página inicial del dashboard y pulsa Iniciar sesión nuevamente usando la misma dirección local.");
       }
       const redirectUri = req.session.oauthRedirectUri;
       if (!redirectUri || !allowedRedirectUris.includes(redirectUri)) {
