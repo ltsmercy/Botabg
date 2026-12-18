@@ -8,6 +8,10 @@
   const accountDropdown = document.querySelector('[data-account-dropdown]');
   const accountMenu = document.querySelector('[data-account-menu]');
   const settingsLink = document.querySelector('[data-settings-link]');
+  const settingsArea = document.querySelector('#settings');
+  const statsArea = document.querySelector('.server-overview');
+  const statsGrid = document.querySelector('.stats-grid');
+  const serverMeta = document.querySelector('.server-meta');
 
   const setAccountOpen = (open) => {
     if (!accountDropdown || !accountTrigger) return;
@@ -28,7 +32,22 @@
       layout?.classList.remove('mobile-sidebar-open');
     }
   });
-  settingsLink?.addEventListener('click', () => setAccountOpen(false));
+  settingsLink?.addEventListener('click', (event) => {
+    event.preventDefault();
+    setAccountOpen(false);
+    if (settingsArea) settingsArea.hidden = false;
+    [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = true; });
+    document.querySelector('.main')?.scrollTo({ top: 0, behavior: 'smooth' });
+    history.replaceState(null, '', '#settings');
+  });
+  if (location.hash === '#settings' && settingsArea) {
+    settingsArea.hidden = false;
+    [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = true; });
+  }
+  document.querySelector('.brand-lockup')?.addEventListener('click', () => {
+    if (settingsArea) settingsArea.hidden = true;
+    [statsArea, statsGrid, serverMeta].forEach(node => { if (node) node.hidden = false; });
+  });
 
   const setMobileOpen = (open) => {
     layout?.classList.toggle('mobile-sidebar-open', open);

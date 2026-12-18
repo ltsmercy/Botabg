@@ -1,0 +1,24 @@
+{
+  "name": "alpha-beta-games",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Alpha Beta Games \u2014 Discord community control dashboard",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "deploy:commands": "node src/deploy-commands.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "discord.js": "^14.25.1",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "mongoose": "^8.9.5",
+    "connect-mongo": "^5.1.0"
+  }
+}
