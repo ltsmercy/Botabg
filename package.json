@@ -1,8 +1,8 @@
 {
-  "name": "discord-bot-nuevo",
+  "name": "alpha-beta-games",
   "version": "1.0.0",
   "private": true,
-  "description": "Base estable multiservidor con dashboard OAuth2, permisos centrales y auditoría",
+  "description": "Alpha Beta Games \u2014 Discord community control dashboard",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

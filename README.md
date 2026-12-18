@@ -1,6 +1,6 @@
-# Nuevo Bot de Discord — Base 0.1.0
+# Alpha Beta Games — Dashboard 1.0.0
 
-Base inicial independiente: Discord.js v14, Express, MongoDB Atlas y dashboard OAuth2.
+Proyecto Alpha Beta Games: Discord.js v14, Express, MongoDB Atlas y dashboard OAuth2. Incluye navegación lateral contraíble y menú de cuenta desplegable.
 
 ## Requisitos
 - Node.js 20 o superior
