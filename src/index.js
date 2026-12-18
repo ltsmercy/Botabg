@@ -11,6 +11,7 @@ async function main() {
 
   await mongoose.connect(process.env.MONGODB_URI);
   console.log("[MongoDB] Conectado");
+  console.log(`[BOT VERSION] ${require("../package.json").version} - OAuth2 MongoDB State Store`);
 
   const client = new Client({
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],

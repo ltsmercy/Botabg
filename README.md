@@ -32,3 +32,20 @@ Base inicial independiente: Discord.js v14, Express, MongoDB Atlas y dashboard O
 - Configura HTTPS y almacenamiento de sesiones persistente antes de producción.
 - Esta es la primera base funcional; todavía no incluye los módulos de moderación, tickets, economía, etc.
 - La autorización de cada acción debe comprobarse en servidor, no solo ocultando controles en la web.
+
+
+## Versión 0.1.4: corrección OAuth2 y sesiones
+
+- Estado OAuth2 almacenado en servidor, independiente de cookies, con expiración de 10 minutos y uso único.
+- Sesiones persistidas en MongoDB mediante `connect-mongo`, eliminando el MemoryStore de desarrollo.
+- `COOKIE_SECURE=false` para HTTP local; usa `true` únicamente con HTTPS.
+- Instala dependencias con `npm install` durante el deploy.
+
+
+## Versión 0.1.5 - OAuth2 persistente
+
+- El estado OAuth2 se guarda en MongoDB, no en `express-session` ni en memoria del proceso.
+- El callback consume el estado de forma atómica y de un solo uso.
+- Los estados caducan automáticamente después de 10 minutos mediante un índice TTL.
+- En el arranque se imprime `[BOT VERSION] 0.1.5 - OAuth2 MongoDB State Store`. Comprueba esa línea en Homedroid para confirmar que está ejecutando esta versión.
+- Requiere una conexión MongoDB funcional antes de iniciar el dashboard.

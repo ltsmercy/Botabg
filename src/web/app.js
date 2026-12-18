@@ -1,10 +1,13 @@
 const express = require("express");
 const session = require("express-session");
+const MongoStore = require("connect-mongo");
 const path = require("path");
 const GuildConfig = require("../models/GuildConfig");
 const LogEntry = require("../models/LogEntry");
+const OAuthState = require("../models/OAuthState");
 const { dictionaries, t } = require("../config/i18n");
 const { discordAuthUrl, exchangeCode, discordApi } = require("./auth");
+
 
 function createApp(client) {
   const app = express();
@@ -12,11 +15,25 @@ function createApp(client) {
   app.set("views", path.join(__dirname, "views"));
   app.use(express.urlencoded({ extended: false }));
   app.use(express.static(path.join(__dirname, "public")));
+  app.set("trust proxy", 1);
   app.use(session({
+    name: "discord_dashboard.sid",
     secret: process.env.SESSION_SECRET,
+    store: MongoStore.create({
+      mongoUrl: process.env.MONGODB_URI,
+      collectionName: "dashboard_sessions",
+      ttl: 24 * 60 * 60,
+      autoRemove: "native"
+    }),
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 86400000 }
+    rolling: true,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.COOKIE_SECURE === "true",
+      maxAge: 24 * 60 * 60 * 1000
+    }
   }));
 
   // Hosts permitidos para OAuth2. Se comparan con el host real de la petición
@@ -38,47 +55,50 @@ function createApp(client) {
     return (permissions & 0x20n) === 0x20n || (permissions & 0x8n) === 0x8n;
   };
 
-  app.get("/", (req, res) => {
+  app.get("/", async (req, res) => {
     const redirectUri = getAllowedRedirectUri(req);
     if (!redirectUri) {
       return res.status(400).send("Esta dirección local no está autorizada para OAuth2. Añádela a DISCORD_CALLBACK_URLS y a Redirects en Discord Developer Portal.");
     }
     const auth = discordAuthUrl(redirectUri);
-    req.session.oauthState = auth.state;
-    req.session.oauthRedirectUri = redirectUri;
-
-    // Persist the OAuth state before rendering the login page. This avoids
-    // a callback arriving before the session store has saved the state.
-    req.session.save((saveError) => {
-      if (saveError) {
-        console.error("[OAuth2] No se pudo guardar la sesión:", saveError);
-        return res.status(500).send("No se pudo iniciar la sesión OAuth2. Inténtalo nuevamente.");
-      }
+    try {
+      await OAuthState.create({ state: auth.state, redirectUri });
+      console.log("[OAuth2 v0.1.5] Estado creado y guardado en MongoDB.");
       res.render("index", { user: req.session.user, loginUrl: auth.url });
-    });
+    } catch (error) {
+      console.error("[OAuth2 v0.1.5] No se pudo guardar el estado:", error);
+      res.status(503).send("No se pudo iniciar OAuth2 porque MongoDB no guardó el estado. Revisa la conexión y vuelve a intentarlo.");
+    }
   });
 
   app.get("/auth/discord/callback", async (req, res, next) => {
     try {
-      if (!req.query.code || !req.query.state || !req.session.oauthState || req.query.state !== req.session.oauthState) {
-        console.warn("[OAuth2] Estado inválido o sesión perdida en callback.", {
-          hasCode: Boolean(req.query.code),
-          hasState: Boolean(req.query.state),
-          hasSessionState: Boolean(req.session.oauthState),
-          host: req.get("host")
+      const state = String(req.query.state || "");
+      if (!req.query.code || !state) {
+        console.warn("[OAuth2 v0.1.5] Callback sin code o state.", {
+          hasCode: Boolean(req.query.code), hasState: Boolean(state), host: req.get("host")
         });
-        return res.status(400).send("La sesión de acceso expiró o se perdió. Vuelve a la página inicial del dashboard y pulsa Iniciar sesión nuevamente usando la misma dirección local.");
+        return res.status(400).send("La respuesta de Discord no contiene los datos necesarios. Vuelve a iniciar sesión.");
       }
-      const redirectUri = req.session.oauthRedirectUri;
+      // Atomic one-time lookup works across restarts and multiple Node processes.
+      const pending = await OAuthState.findOneAndDelete({ state }).lean();
+      if (!pending) {
+        console.warn("[OAuth2 v0.1.5] Estado no encontrado, expirado o ya utilizado en MongoDB.", {
+          hasCode: true, hasState: true, host: req.get("host")
+        });
+        return res.status(400).send("La solicitud OAuth2 expiró o ya fue utilizada. Vuelve al dashboard e inicia sesión nuevamente.");
+      }
+      const redirectUri = pending.redirectUri;
       if (!redirectUri || !allowedRedirectUris.includes(redirectUri)) {
         return res.status(400).send("La dirección de retorno OAuth2 no está autorizada. Vuelve a iniciar sesión.");
       }
       const token = await exchangeCode(req.query.code, redirectUri);
       const user = await discordApi("/users/@me", token.access_token);
       req.session.user = { id: user.id, username: user.username, avatar: user.avatar, accessToken: token.access_token };
-      delete req.session.oauthState;
-      delete req.session.oauthRedirectUri;
-      res.redirect("/dashboard");
+      req.session.save((saveError) => {
+        if (saveError) return next(saveError);
+        res.redirect("/dashboard");
+      });
     } catch (error) { next(error); }
   });
 
