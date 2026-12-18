@@ -17,9 +17,10 @@
 
   const setAccountOpen = (open) => {
     if (!accountDropdown || !accountTrigger) return;
-    accountDropdown.hidden = !open;
-    accountTrigger.setAttribute('aria-expanded', String(open));
-    accountMenu?.classList.toggle('is-open', open);
+    const shouldOpen = Boolean(open) && !accountTrigger.disabled;
+    accountDropdown.hidden = !shouldOpen;
+    accountTrigger.setAttribute('aria-expanded', String(shouldOpen));
+    accountMenu?.classList.toggle('is-open', shouldOpen);
   };
   accountTrigger?.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -27,6 +28,7 @@
     if (layout?.classList.contains('mobile-sidebar-open')) { setAccountOpen(false); return; }
     setAccountOpen(accountDropdown.hidden);
   });
+  accountDropdown?.addEventListener('click', (event) => event.stopPropagation());
   document.addEventListener('click', (event) => {
     if (accountMenu && !accountMenu.contains(event.target)) setAccountOpen(false);
   });

@@ -98,3 +98,16 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8;background:linear-gradient(110deg,transparent 30%,rgba(25,230,242,.075) 46%,rgba(229,44,255,.09) 51%,transparent 66%);animation:scan 11s ease-in-out infinite}
 .topbar,.layout,.main{position:relative;z-index:1}
 @media(max-width:850px){body:before{background-size:26px 26px,26px 26px,62px 62px;opacity:.62}body:after{opacity:.55}}
+
+
+/* ABG 1.0.0 FIX: account menu must sit above header text and page content. */
+.topbar{z-index:100!important;isolation:isolate;overflow:visible}
+.topbar .brand-lockup{position:relative;z-index:1;min-width:0}
+.topbar .top-actions{position:relative;z-index:5;min-width:0;flex:0 0 auto;overflow:visible}
+.topbar .username{display:block;max-width:min(28vw,220px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .account-menu{position:relative;z-index:110;flex:0 0 auto;isolation:isolate}
+.topbar .account-trigger{position:relative;z-index:111;min-width:48px;min-height:44px;flex:0 0 auto;touch-action:manipulation}
+.topbar .account-dropdown{position:absolute;z-index:1200!important;top:calc(100% + 10px);right:0;display:block;visibility:visible;min-width:220px;max-width:min(86vw,300px);white-space:normal;pointer-events:auto}
+.topbar .account-dropdown[hidden]{display:none!important}
+.topbar .account-dropdown a,.topbar .account-dropdown button{white-space:normal;line-height:1.35}
+@media(max-width:600px){.topbar{padding-left:12px;padding-right:12px;gap:8px}.topbar .brand-lockup{gap:7px;flex:1 1 auto;min-width:0}.topbar .brand-lockup span{font-size:clamp(12px,3.7vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar .top-actions{margin-left:auto;flex:0 0 auto}.topbar .username{display:none!important}.topbar .account-dropdown{right:0;max-width:calc(100vw - 24px)}}
